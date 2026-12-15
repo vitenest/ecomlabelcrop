@@ -1,53 +1,75 @@
-import { CheckCircle2, FileText, Layers, Shield, Zap } from 'lucide-react';
+import { CheckCircle2, ArrowUpRight } from 'lucide-react';
+import { TOOL_ROUTES, type ToolRouteConfig } from '../lib/toolRoutes';
+import { AdSlot } from './AdSlot';
 
-export function SeoSections() {
+interface SeoSectionsProps {
+  route: ToolRouteConfig;
+  onNavigate: (slug: string) => void;
+}
+
+export function SeoSections({ route, onNavigate }: SeoSectionsProps) {
   return (
-    <div className="mx-auto max-w-[1040px] space-y-16 px-4 py-14 sm:px-6">
-      {/* Supported Marketplaces */}
-      <section id="supported-platforms" className="scroll-mt-20">
-        <h2 className="text-2xl font-bold tracking-tight text-[#111827]">
-          Supported Marketplaces
+    <div className="mx-auto max-w-[1040px] space-y-12 px-4 py-10 sm:px-6">
+      {/* About the Tool (GEO-optimized concise, factual summary) */}
+      <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
+        <h2 className="text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">
+          About {route.navLabel === 'All Platforms' ? 'ViteNest LabelCrop' : `${route.navLabel} Label Cropper`}
         </h2>
-        <p className="mt-2 text-sm text-[#6B7280]">
-          Pre-calibrated crop presets for every major Indian e-commerce marketplace and courier label format.
+        <p className="mt-2.5 text-sm leading-relaxed text-[#6B7280] sm:text-base">
+          {route.about}
         </p>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5">
-            <h3 className="text-base font-semibold text-[#111827]">
-              Flipkart Label Cropper
-            </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#6B7280]">
-              Automatically strips the tax invoice half from Flipkart Seller Hub PDFs and formats Ekart labels for 4x6&quot; thermal printers.
-            </p>
-          </div>
+        <h3 className="mt-6 text-base font-semibold text-[#111827]">
+          Key Features
+        </h3>
+        <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          {route.features.map((feat) => (
+            <li key={feat} className="flex items-start gap-2 text-sm text-[#6B7280]">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
+              <span>{feat}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5">
-            <h3 className="text-base font-semibold text-[#111827]">
-              Meesho Label Cropper
-            </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#6B7280]">
-              Crops Meesho &amp; Valmo shipping labels cleanly in bulk, removing unnecessary order summary space in one click.
-            </p>
-          </div>
+      {/* Supported Marketplaces (Internal SEO Links to Dedicated Tool Pages) */}
+      <section id="supported-platforms" className="scroll-mt-20">
+        <h2 className="text-2xl font-bold tracking-tight text-[#111827]">
+          Supported Marketplaces &amp; Dedicated Tools
+        </h2>
+        <p className="mt-2 text-sm text-[#6B7280]">
+          Open a dedicated label cropper pre-calibrated for your Indian e-commerce marketplace.
+        </p>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5">
-            <h3 className="text-base font-semibold text-[#111827]">
-              Amazon Label Cropper
-            </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#6B7280]">
-              Extracts Amazon Seller Central &amp; ATSPL shipping labels into crisp 4x6&quot; thermal or 4-up A4 sheets.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5">
-            <h3 className="text-base font-semibold text-[#111827]">
-              Myntra, Ajio, JioMart &amp; More
-            </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#6B7280]">
-              Built-in presets for Myntra, Ajio, JioMart, Snapdeal, and GlowRoad, plus a Custom crop box for any courier.
-            </p>
-          </div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TOOL_ROUTES.filter((r) => r.slug !== '/').map((item) => {
+            const isCurrent = item.slug === route.slug;
+            return (
+              <a
+                key={item.slug}
+                href={item.slug}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(item.slug);
+                }}
+                className={`group flex items-center justify-between rounded-xl border p-4 transition-all ${
+                  isCurrent
+                    ? 'border-[#2563EB] bg-[#EFF6FF]/60'
+                    : 'border-[#E5E7EB] bg-white hover:border-[#CBD5E1] hover:bg-[#FAFAFC]'
+                }`}
+              >
+                <div>
+                  <h3 className="text-sm font-semibold text-[#111827]">
+                    {item.navLabel} Label Cropper
+                  </h3>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-[#6B7280]">
+                    4x6&quot; Thermal &amp; A4 PDF Cropper
+                  </p>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2563EB]" />
+              </a>
+            );
+          })}
         </div>
       </section>
 
@@ -56,7 +78,7 @@ export function SeoSections() {
         <h2 className="text-2xl font-bold tracking-tight text-[#111827]">
           How to Crop Shipping Labels in 3 Steps
         </h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
           {[
             {
               step: '01',
@@ -92,74 +114,16 @@ export function SeoSections() {
         </div>
       </section>
 
-      {/* Key Features */}
-      <section>
-        <h2 className="text-2xl font-bold tracking-tight text-[#111827]">
-          Key Features
-        </h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: Shield,
-              title: '100% Client-Side Privacy',
-              desc: 'Zero server uploads. Customer names, addresses, and order details never leave your device.',
-            },
-            {
-              icon: Zap,
-              title: 'Instant Bulk Processing',
-              desc: 'Crop dozens of multi-page shipping label PDFs in seconds with zero daily limits.',
-            },
-            {
-              icon: Layers,
-              title: 'Thermal & A4 Presets',
-              desc: 'Export directly to 4x6" thermal rolls or pack 4 labels per A4 sheet to save paper.',
-            },
-            {
-              icon: FileText,
-              title: 'Invoice Auto-Removal',
-              desc: 'Automatically separates the shipping label from the tax invoice half on every page.',
-            },
-          ].map((feat) => (
-            <div
-              key={feat.title}
-              className="rounded-xl border border-[#E5E7EB] bg-white p-5"
-            >
-              <feat.icon className="h-5 w-5 text-[#2563EB]" />
-              <h3 className="mt-3 text-base font-semibold text-[#111827]">
-                {feat.title}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#6B7280]">
-                {feat.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* Mid-page Ad Slot */}
+      <AdSlot slotId="mid-content-banner" format="in-content" className="px-0 sm:px-0" />
 
       {/* Frequently Asked Questions */}
       <section>
         <h2 className="text-2xl font-bold tracking-tight text-[#111827]">
           Frequently Asked Questions
         </h2>
-        <div className="mt-6 divide-y divide-[#E5E7EB] rounded-xl border border-[#E5E7EB] bg-white">
-          {[
-            {
-              q: 'Is ViteNest LabelCrop free and safe for my customer data?',
-              a: 'Yes. ViteNest LabelCrop is 100% free and processes every PDF locally inside your browser. Zero files or customer addresses are uploaded to any server.',
-            },
-            {
-              q: 'Which Indian e-commerce platforms are supported?',
-              a: 'It supports Flipkart, Meesho, Amazon India, Myntra, Ajio, JioMart, Snapdeal, GlowRoad, plus a Custom manual crop mode for any other courier or marketplace.',
-            },
-            {
-              q: 'Can I crop bulk multi-page shipping label PDFs at once?',
-              a: 'Yes. You can drop multiple PDF files or multi-page bulk label PDFs, automatically remove the invoice half, and download a single ready-to-print 4x6 thermal or A4 sheet PDF.',
-            },
-            {
-              q: 'What printer sizes are supported?',
-              a: 'You can output to standard 4x6 inch thermal shipping labels or A4 sheets arranged in 4-up or 2-up grids for regular laser and inkjet printers.',
-            },
-          ].map((faq) => (
+        <div className="mt-5 divide-y divide-[#E5E7EB] rounded-xl border border-[#E5E7EB] bg-white">
+          {route.faqs.map((faq) => (
             <div key={faq.q} className="p-5">
               <h3 className="flex items-start gap-2 text-base font-semibold text-[#111827]">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />

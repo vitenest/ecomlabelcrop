@@ -27,8 +27,17 @@ import {
   type LoadedPdfFile,
 } from '../lib/labelEngine';
 
-export function LabelWorkspace() {
-  const [platform, setPlatform] = useState<PlatformId>('auto');
+interface LabelWorkspaceProps {
+  selectedPlatform: PlatformId;
+  onPlatformChange: (platform: PlatformId) => void;
+}
+
+export function LabelWorkspace({
+  selectedPlatform,
+  onPlatformChange,
+}: LabelWorkspaceProps) {
+  const platform = selectedPlatform;
+  const setPlatform = onPlatformChange;
   const [preset, setPreset] = useState<PresetId>('thermal-4x6');
   const [removeInvoice, setRemoveInvoice] = useState<boolean>(true);
   const [rotation, setRotation] = useState<0 | 90 | 180 | 270>(0);

@@ -1,28 +1,147 @@
+import { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { LabelWorkspace } from './components/LabelWorkspace';
 import { SeoSections } from './components/SeoSections';
+import { AdSlot } from './components/AdSlot';
+import { getRouteByPlatform, getRouteBySlug } from './lib/toolRoutes';
+import { registerWebMcpTools } from './lib/webmcp';
+import type { PlatformId } from './lib/platforms';
 
 export function App() {
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+
+  const route = getRouteBySlug(pathname);
+
+  function navigate(slug: string) {
+    if (typeof window === 'undefined') return;
+    if (window.location.pathname !== slug) {
+      window.history.pushState({}, '', slug);
+      setPathname(slug);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handlePlatformChange(platformId: PlatformId) {
+    const targetRoute = getRouteByPlatform(platformId);
+    if (typeof window !== 'undefined' && window.location.pathname !== targetRoute.slug) {
+      window.history.pushState({}, '', targetRoute.slug);
+      setPathname(targetRoute.slug);
+    }
+  }
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    registerWebMcpTools(handlePlatformChange);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Update document head & JSON-LD schema dynamically per route
+  useEffect(() => {
+    document.title = route.title;
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', route.description);
+
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const fullUrl = `https://vitenest.com/ecomlabelcrop${route.slug === '/' ? '/' : route.slug}`;
+    if (canonical) canonical.setAttribute('href', fullUrl);
+
+    const schemaEl = document.getElementById('dynamic-schema');
+    if (schemaEl) {
+      const schema = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': ['WebApplication', 'SoftwareApplication'],
+            name: `ViteNest LabelCrop${route.slug === '/' ? '' : ` – ${route.navLabel}`}`,
+            url: fullUrl,
+            applicationCategory: 'UtilitiesApplication',
+            operatingSystem: 'All',
+            description: route.description,
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'INR',
+            },
+            publisher: {
+              '@type': 'Organization',
+              name: 'ViteNest',
+              url: 'https://vitenest.com',
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: 'https://vitenest.com/ecomlabelcrop/',
+              },
+              ...(route.slug !== '/'
+                ? [
+                    {
+                      '@type': 'ListItem',
+                      position: 2,
+                      name: `${route.navLabel} Label Cropper`,
+                      item: fullUrl,
+                    },
+                  ]
+                : []),
+            ],
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: route.faqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.q,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.a,
+              },
+            })),
+          },
+        ],
+      };
+      schemaEl.textContent = JSON.stringify(schema);
+    }
+  }, [route]);
+
   return (
     <div className="min-h-screen bg-[#FAFAFC] text-[#111827]">
-      <Navbar />
+      <Navbar onNavigate={navigate} />
+
+      {/* Top Leaderboard Ad Slot */}
+      <AdSlot slotId="top-leaderboard" format="leaderboard" className="pt-4" />
 
       <main className="pb-20 lg:pb-8">
         {/* Compact Hero */}
-        <div className="mx-auto max-w-[1040px] px-4 pb-6 pt-8 text-center sm:px-6 sm:pt-10">
+        <div className="mx-auto max-w-[1040px] px-4 pb-6 pt-6 text-center sm:px-6 sm:pt-8">
           <h1 className="text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl lg:text-4xl">
-            Free E-commerce Shipping Label Cropper for Indian Sellers
+            {route.h1}
           </h1>
           <p className="mx-auto mt-2.5 max-w-2xl text-sm text-[#6B7280] sm:text-base">
-            Auto-crop Flipkart, Meesho, Amazon, Myntra, Ajio &amp; JioMart PDF labels for 4x6&quot; thermal printers or A4 sheets in seconds.
+            {route.subtitle}
           </p>
         </div>
 
         {/* 2-Step Interactive Workspace */}
-        <LabelWorkspace />
+        <LabelWorkspace
+          selectedPlatform={route.platformId}
+          onPlatformChange={handlePlatformChange}
+        />
+
+        {/* In-Content Ad Slot */}
+        <AdSlot slotId="below-workspace" format="in-content" className="mt-8" />
 
         {/* On-Page SEO Content */}
-        <SeoSections />
+        <SeoSections route={route} onNavigate={navigate} />
+
+        {/* Footer Ad Slot */}
+        <AdSlot slotId="footer-banner" format="footer" className="mb-4" />
       </main>
 
       <footer className="border-t border-[#E5E7EB] bg-white py-8 text-center text-sm text-[#6B7280]">
