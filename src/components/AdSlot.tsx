@@ -18,12 +18,12 @@ export function AdSlot({ slotId, format = 'in-content', className = '' }: AdSlot
       className={`mx-auto max-w-[1040px] px-4 sm:px-6 ${className}`}
     >
       <div
-        className={`flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-[#E5E7EB] bg-white/80 px-4 py-2 text-center ${heightClass}`}
+        className={`flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/70 px-4 py-2 text-center transition-colors dark:border-slate-800 dark:bg-slate-900/50 ${heightClass}`}
       >
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">
+        <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
           Advertisement
         </span>
-        <span className="mt-0.5 text-xs text-[#9CA3AF]">
+        <span className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
           Responsive Ad Slot ({slotId})
         </span>
       </div>

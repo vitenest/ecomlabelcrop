@@ -11,21 +11,21 @@ export function SeoSections({ route, onNavigate }: SeoSectionsProps) {
   return (
     <div className="mx-auto max-w-[1040px] space-y-12 px-4 py-10 sm:px-6">
       {/* About the Tool (GEO-optimized concise, factual summary) */}
-      <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6">
-        <h2 className="text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">
-          About {route.navLabel === 'All Platforms' ? 'ViteNest LabelCrop' : `${route.navLabel} Label Cropper`}
+      <section className="rounded-2xl border border-slate-200/80 bg-white/90 p-6 shadow-xs transition-colors dark:border-slate-800 dark:bg-slate-900/80">
+        <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+          About {route.navLabel === 'All Platforms' ? 'EcomLabel Crop' : `${route.navLabel} Label Cropper`}
         </h2>
-        <p className="mt-2.5 text-sm leading-relaxed text-[#6B7280] sm:text-base">
+        <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
           {route.about}
         </p>
 
-        <h3 className="mt-6 text-base font-semibold text-[#111827]">
+        <h3 className="mt-6 text-base font-semibold text-slate-900 dark:text-white">
           Key Features
         </h3>
         <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
           {route.features.map((feat) => (
-            <li key={feat} className="flex items-start gap-2 text-sm text-[#6B7280]">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" />
+            <li key={feat} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
               <span>{feat}</span>
             </li>
           ))}
@@ -34,10 +34,10 @@ export function SeoSections({ route, onNavigate }: SeoSectionsProps) {
 
       {/* Supported Marketplaces (Internal SEO Links to Dedicated Tool Pages) */}
       <section id="supported-platforms" className="scroll-mt-20">
-        <h2 className="text-2xl font-bold tracking-tight text-[#111827]">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Supported Marketplaces &amp; Dedicated Tools
         </h2>
-        <p className="mt-2 text-sm text-[#6B7280]">
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           Open a dedicated label cropper pre-calibrated for your Indian e-commerce marketplace.
         </p>
 
@@ -52,10 +52,10 @@ export function SeoSections({ route, onNavigate }: SeoSectionsProps) {
                   e.preventDefault();
                   onNavigate(item.slug);
                 }}
-                className={`group flex items-center justify-between rounded-xl border p-4 transition-all ${
+                className={`group flex items-center justify-between rounded-xl border p-4 transition-all hover:-translate-y-0.5 ${
                   isCurrent
-                    ? 'border-[#2563EB] bg-[#EFF6FF]/60'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#CBD5E1] hover:bg-[#FAFAFC]'
+                    ? 'border-blue-500 bg-blue-50/70 shadow-xs dark:border-blue-500/70 dark:bg-blue-950/40'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-slate-700 dark:hover:bg-slate-900'
                 }`}
               >
                 <div>

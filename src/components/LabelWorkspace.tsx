@@ -184,8 +184,8 @@ export function LabelWorkspace({
                   onClick={() => setPlatform(p.id)}
                   className={`min-h-[44px] shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-sm font-semibold transition-all ${
                     isActive
-                      ? 'border-2 border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
-                      : 'border border-[#E5E7EB] bg-white text-[#111827] hover:bg-[#F3F4F6]'
+                      ? 'border-2 border-blue-600 bg-blue-50 text-blue-700 shadow-xs dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-300'
+                      : 'border border-slate-200 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
                   {p.label}
@@ -260,10 +260,10 @@ export function LabelWorkspace({
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
             }}
-            className={`mt-5 flex min-h-[260px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${
+            className={`mt-5 flex min-h-[260px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-all ${
               isDragging
-                ? 'border-[#2563EB] bg-[#EFF6FF]/60'
-                : 'border-[#CBD5E1] bg-[#FAFAFC] hover:bg-[#F3F4F6]'
+                ? 'border-blue-500 bg-blue-50/70 dark:border-blue-400 dark:bg-blue-950/40'
+                : 'border-slate-300 bg-slate-50/80 hover:border-blue-400 hover:bg-slate-100/80 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:border-blue-500/60 dark:hover:bg-slate-900'
             }`}
           >
             <input
@@ -274,22 +274,22 @@ export function LabelWorkspace({
               onChange={handleFileInput}
               className="hidden"
             />
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB]">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 shadow-xs dark:bg-blue-950/70 dark:text-blue-400">
               {isLoadingFiles ? (
                 <Loader2 className="h-7 w-7 animate-spin" />
               ) : (
                 <UploadCloud className="h-7 w-7" />
               )}
             </div>
-            <p className="mt-4 text-base font-semibold text-[#111827]">
+            <p className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
               {isLoadingFiles
                 ? 'Reading your PDF labels...'
                 : 'Drop your shipping label PDFs here'}
             </p>
-            <p className="mt-1 text-sm text-[#6B7280]">
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Supports single or bulk multi-page PDFs • 100% private in your browser
             </p>
-            <span className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1D4ED8]">
+            <span className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-blue-700 hover:to-indigo-700">
               Select PDF Files
             </span>
           </div>

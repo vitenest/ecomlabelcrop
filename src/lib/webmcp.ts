@@ -23,7 +23,7 @@ export function registerWebMcpTools(onSelectPlatform?: (platform: PlatformId) =>
     nav.modelContext.registerTool({
       name: 'list_supported_platforms',
       description:
-        'List all Indian e-commerce platforms supported by ViteNest LabelCrop for 4x6 thermal and A4 shipping label cropping.',
+        'List all Indian e-commerce platforms supported by EcomLabel Crop for 4x6 thermal and A4 shipping label cropping.',
       inputSchema: {
         type: 'object',
         properties: {},
@@ -48,7 +48,7 @@ export function registerWebMcpTools(onSelectPlatform?: (platform: PlatformId) =>
     nav.modelContext.registerTool({
       name: 'select_label_platform',
       description:
-        'Select an Indian e-commerce platform preset in ViteNest LabelCrop (e.g., flipkart, meesho, amazon, myntra, ajio, jiomart, snapdeal, glowroad, custom).',
+        'Select an Indian e-commerce platform preset in EcomLabel Crop (e.g., flipkart, meesho, amazon, myntra, ajio, jiomart, snapdeal, glowroad, custom).',
       inputSchema: {
         type: 'object',
         properties: {

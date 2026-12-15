@@ -30,7 +30,7 @@ export const TOOL_ROUTES: ToolRouteConfig[] = [
     subtitle:
       'Auto-crop Flipkart, Meesho, Amazon, Myntra, Ajio & JioMart PDF labels for 4x6" thermal printers or A4 sheets in seconds.',
     about:
-      'ViteNest LabelCrop is a free, browser-based PDF shipping label cropper built for Indian e-commerce sellers. It automatically detects marketplace label formats, removes the tax invoice half, and exports print-ready 4x6 inch thermal or A4 multi-up PDFs with zero server uploads.',
+      'EcomLabel Crop is a free, browser-based PDF shipping label cropper built for Indian e-commerce sellers. It automatically detects marketplace label formats, removes the tax invoice half, and exports print-ready 4x6 inch thermal or A4 multi-up PDFs with zero server uploads.',
     features: [
       'Automatic marketplace detection across Flipkart, Meesho, Amazon, Myntra, Ajio, JioMart, Snapdeal, and GlowRoad',
       'One-click invoice removal to keep only the thermal shipping label',
@@ -39,8 +39,8 @@ export const TOOL_ROUTES: ToolRouteConfig[] = [
     ],
     faqs: [
       {
-        q: 'Is ViteNest LabelCrop free and safe for my customer data?',
-        a: 'Yes. ViteNest LabelCrop is 100% free and processes every PDF locally inside your browser. Zero files or customer addresses are uploaded to any server.',
+        q: 'Is EcomLabel Crop free and safe for my customer data?',
+        a: 'Yes. EcomLabel Crop is 100% free and processes every PDF locally inside your browser. Zero files or customer addresses are uploaded to any server.',
       },
       {
         q: 'Which Indian e-commerce platforms are supported?',
@@ -63,7 +63,7 @@ export const TOOL_ROUTES: ToolRouteConfig[] = [
     subtitle:
       'Instantly strip the tax invoice from Flipkart Seller Hub PDFs and format Ekart labels for 4x6" thermal printers.',
     about:
-      'The Flipkart Label Cropper by ViteNest is calibrated for Flipkart Seller Hub and Ekart Logistics PDFs. It isolates the top shipping label, removes the bottom tax invoice, and formats bulk order PDFs into 4x6 inch thermal rolls or 4-up A4 sheets.',
+      'The Flipkart Label Cropper by EcomLabel Crop is calibrated for Flipkart Seller Hub and Ekart Logistics PDFs. It isolates the top shipping label, removes the bottom tax invoice, and formats bulk order PDFs into 4x6 inch thermal rolls or 4-up A4 sheets.',
     features: [
       'Pre-calibrated for Flipkart Seller Hub & Ekart Logistics label dimensions',
       'Automatic tax invoice removal on every page of bulk Flipkart PDFs',
@@ -96,7 +96,7 @@ export const TOOL_ROUTES: ToolRouteConfig[] = [
     subtitle:
       'Crop Meesho & Valmo shipping label PDFs cleanly in bulk, removing extra whitespace and invoice halves in one click.',
     about:
-      'ViteNest Meesho Label Cropper is built for Meesho suppliers handling high daily order volumes. It trims Meesho and Valmo PDFs to the exact shipping label area and outputs crisp 4x6 thermal or A4 multi-up PDFs.',
+      'EcomLabel Crop Meesho Label Cropper is built for Meesho suppliers handling high daily order volumes. It trims Meesho and Valmo PDFs to the exact shipping label area and outputs crisp 4x6 thermal or A4 multi-up PDFs.',
     features: [
       'Calibrated for Meesho Supplier Panel & Valmo courier label PDFs',
       'Bulk multi-file and multi-page cropping in seconds',
@@ -162,7 +162,7 @@ export const TOOL_ROUTES: ToolRouteConfig[] = [
     subtitle:
       'Convert Myntra Partner Portal PDFs into clean 4x6" thermal or A4 multi-up shipping labels.',
     about:
-      'ViteNest Myntra Label Cropper helps Myntra fashion and lifestyle sellers convert partner portal shipping PDFs into ready-to-print 4x6 thermal labels or A4 sheets.',
+      'EcomLabel Crop Myntra Label Cropper helps Myntra fashion and lifestyle sellers convert partner portal shipping PDFs into ready-to-print 4x6 thermal labels or A4 sheets.',
     features: [
       'Pre-set crop coordinates for Myntra Partner Portal shipping PDFs',
       'Supports 4x6" thermal printers and A4 4-up / 2-up layouts',
@@ -220,7 +220,7 @@ export const TOOL_ROUTES: ToolRouteConfig[] = [
     subtitle:
       'Crop JioMart Seller Central PDFs into clean 4x6" thermal or A4 4-up shipping labels.',
     about:
-      'ViteNest JioMart Label Cropper converts JioMart Seller Central shipping PDFs into thermal-ready 4x6 inch labels or paper-saving A4 4-up sheets.',
+      'EcomLabel Crop JioMart Label Cropper converts JioMart Seller Central shipping PDFs into thermal-ready 4x6 inch labels or paper-saving A4 4-up sheets.',
     features: [
       'Calibrated for JioMart Seller Central shipping label layouts',
       '4x6" thermal and A4 (4-up / 2-up) output presets',
@@ -274,7 +274,7 @@ export const TOOL_ROUTES: ToolRouteConfig[] = [
     subtitle:
       'Crop GlowRoad supplier shipping label PDFs cleanly for 4x6" thermal or A4 printing.',
     about:
-      'ViteNest GlowRoad Label Cropper formats GlowRoad supplier shipping PDFs into 4x6 inch thermal labels or A4 4-up sheets without uploading any data.',
+      'EcomLabel Crop GlowRoad Label Cropper formats GlowRoad supplier shipping PDFs into 4x6 inch thermal labels or A4 4-up sheets without uploading any data.',
     features: [
       'Calibrated for GlowRoad supplier shipping label PDFs',
       'Bulk multi-page cropping with live preview',
