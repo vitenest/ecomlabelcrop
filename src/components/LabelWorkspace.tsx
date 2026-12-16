@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
   ChevronLeft,
   ChevronRight,
   Download,
   FilePlus2,
+  Layers,
   Loader2,
   RotateCw,
   Scissors,
   Sparkles,
+  Trash2,
   UploadCloud,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { PlatformIcon } from './PlatformIcon';
 import {
   PLATFORMS,
   getPlatformLabel,
@@ -22,9 +27,11 @@ import {
 import {
   generateCroppedPdf,
   inspectPdfFile,
+  mergePdfFiles,
   renderPdfPageToCanvas,
   resolveCropBox,
   type LoadedPdfFile,
+  type MergePdfItem,
 } from '../lib/labelEngine';
 
 interface LabelWorkspaceProps {
@@ -38,6 +45,9 @@ export function LabelWorkspace({
 }: LabelWorkspaceProps) {
   const platform = selectedPlatform;
   const setPlatform = onPlatformChange;
+  const [mode, setMode] = useState<'crop' | 'merge'>('crop');
+  const [mergeQueue, setMergeQueue] = useState<MergePdfItem[]>([]);
+  const [isMerging, setIsMerging] = useState(false);
   const [preset, setPreset] = useState<PresetId>('thermal-4x6');
   const [removeInvoice, setRemoveInvoice] = useState<boolean>(true);
   const [rotation, setRotation] = useState<0 | 90 | 180 | 270>(0);
@@ -123,6 +133,64 @@ export function LabelWorkspace({
     setZoom(1);
     setRotation(0);
     setErrorMsg(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+
+  function handleMergeFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    setErrorMsg(null);
+    const pdfs = Array.from(fileList).filter(
+      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+    );
+    if (pdfs.length === 0) {
+      setErrorMsg('Please select valid PDF files to merge.');
+      return;
+    }
+    setMergeQueue((prev) => [...prev, ...pdfs.map((file) => ({ file, rotation: 0 as const }))]);
+  }
+
+  function rotateMergeItem(idx: number) {
+    setMergeQueue((prev) =>
+      prev.map((item, i) =>
+        i === idx ? { ...item, rotation: ((item.rotation + 90) % 360) as 0 | 90 | 180 | 270 } : item
+      )
+    );
+  }
+
+  function removeMergeItem(idx: number) {
+    setMergeQueue((prev) => prev.filter((_, i) => i !== idx));
+    setErrorMsg(null);
+  }
+
+  function moveMergeItem(idx: number, dir: -1 | 1) {
+    setMergeQueue((prev) => {
+      const target = idx + dir;
+      if (target < 0 || target >= prev.length) return prev;
+      const copy = [...prev];
+      const [item] = copy.splice(idx, 1);
+      copy.splice(target, 0, item);
+      return copy;
+    });
+  }
+
+  async function handleMergeDownload() {
+    if (mergeQueue.length === 0) return;
+    setIsMerging(true);
+    setErrorMsg(null);
+    try {
+      const pdfBytes = await mergePdfFiles(mergeQueue);
+      const blob = new Blob([pdfBytes as unknown as BlobPart], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ecomlabel-merged-${mergeQueue.length}-files.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setErrorMsg('Failed to merge one or more PDF files. Please ensure they are not password-protected.');
+    } finally {
+      setIsMerging(false);
+    }
   }
 
   async function handleDownload() {
@@ -160,15 +228,154 @@ export function LabelWorkspace({
 
   return (
     <section className="mx-auto max-w-[1040px] px-4 sm:px-6">
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-xs sm:p-6">
+      <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm backdrop-blur-sm transition-colors sm:p-6 dark:border-slate-800 dark:bg-slate-900/90">
+        {/* Workspace Mode Switcher */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800">
+          <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800/80">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('crop');
+                setErrorMsg(null);
+              }}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+                mode === 'crop'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-950 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <Scissors className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              Crop Labels
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('merge');
+                setErrorMsg(null);
+              }}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+                mode === 'merge'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-950 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              Merge PDFs
+            </button>
+          </div>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {mode === 'crop'
+              ? 'Auto-crop 4x6" Thermal & A4 (2-in-1 / 4-in-1)'
+              : 'Rotate & combine multiple PDFs in one click'}
+          </span>
+        </div>
+
+        {mode === 'merge' ? (
+          <div className="space-y-4">
+            <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/80 p-8 text-center transition-all hover:border-blue-400 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:border-blue-500/60">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
+                <Layers className="h-6 w-6" />
+              </div>
+              <p className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
+                Add PDFs to Merge &amp; Rotate
+              </p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Rotate individual PDFs 90°/180°/270° and reorder them before merging
+              </p>
+              <label className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-blue-700 hover:to-indigo-700">
+                Select PDF Files
+                <input
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => {
+                    handleMergeFiles(e.target.files);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+
+            {mergeQueue.length > 0 && (
+              <div className="space-y-2.5">
+                {mergeQueue.map((item, idx) => (
+                  <div
+                    key={`${item.file.name}-${idx}`}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/60"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                        {idx + 1}. {item.file.name}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {(item.file.size / 1024).toFixed(1)} KB • Rotation: {item.rotation}°
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => rotateMergeItem(idx)}
+                        title="Rotate 90°"
+                        className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        <RotateCw className="h-3.5 w-3.5" />
+                        Rotate
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => moveMergeItem(idx, -1)}
+                        aria-label="Move up"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === mergeQueue.length - 1}
+                        onClick={() => moveMergeItem(idx, 1)}
+                        aria-label="Move down"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeMergeItem(idx)}
+                        aria-label="Remove PDF"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+                <div className="flex justify-end pt-2">
+                  <button
+                    type="button"
+                    disabled={isMerging}
+                    onClick={() => void handleMergeDownload()}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50"
+                  >
+                    {isMerging ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                    {isMerging ? 'Merging PDFs...' : `Merge & Download (${mergeQueue.length} PDFs)`}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
         {/* Step 1: Platform Selector */}
         <div>
           <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               1. Select E-commerce Platform
             </span>
             {activeFile && (
-              <span className="text-xs font-medium text-[#6B7280]">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {files.length} {files.length === 1 ? 'file' : 'files'} • {totalPages}{' '}
                 {totalPages === 1 ? 'page' : 'pages'}
               </span>
@@ -182,12 +389,13 @@ export function LabelWorkspace({
                   key={p.id}
                   type="button"
                   onClick={() => setPlatform(p.id)}
-                  className={`min-h-[44px] shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-sm font-semibold transition-all ${
+                  className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all ${
                     isActive
                       ? 'border-2 border-blue-600 bg-blue-50 text-blue-700 shadow-xs dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-300'
                       : 'border border-slate-200 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
+                  <PlatformIcon platformId={p.id} className="h-5 w-5 shrink-0" />
                   {p.label}
                 </button>
               );
@@ -196,16 +404,16 @@ export function LabelWorkspace({
         </div>
 
         {/* Step 2: Preset Bar */}
-        <div className="mt-5 flex flex-col gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-3 border-t border-slate-200/80 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
+            <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               2. Output:
             </span>
             {(
               [
-                { id: 'thermal-4x6', label: 'Thermal Printer (4x6")' },
-                { id: 'a4-4up', label: 'A4 Sheet (4-up)' },
-                { id: 'a4-2up', label: 'A4 Sheet (2-up)' },
+                { id: 'thermal-4x6', label: 'Thermal (4x6")' },
+                { id: 'a4-4up', label: 'A4 (4 in 1)' },
+                { id: 'a4-2up', label: 'A4 (2 in 1)' },
               ] as const
             ).map((item) => {
               const active = preset === item.id;
@@ -474,6 +682,8 @@ export function LabelWorkspace({
               </div>
             </aside>
           </div>
+        )}
+          </>
         )}
       </div>
 

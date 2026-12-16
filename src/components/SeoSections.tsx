@@ -1,6 +1,7 @@
 import { CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { TOOL_ROUTES, type ToolRouteConfig } from '../lib/toolRoutes';
 import { AdSlot } from './AdSlot';
+import { PlatformIcon } from './PlatformIcon';
 
 interface SeoSectionsProps {
   route: ToolRouteConfig;
@@ -58,13 +59,16 @@ export function SeoSections({ route, onNavigate }: SeoSectionsProps) {
                     : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-slate-700 dark:hover:bg-slate-900'
                 }`}
               >
-                <div>
-                  <h3 className="text-sm font-semibold text-[#111827]">
-                    {item.navLabel} Label Cropper
-                  </h3>
-                  <p className="mt-0.5 line-clamp-1 text-xs text-[#6B7280]">
-                    4x6&quot; Thermal &amp; A4 PDF Cropper
-                  </p>
+                <div className="flex items-center gap-3">
+                  <PlatformIcon platformId={item.platformId} className="h-7 w-7 shrink-0" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {item.navLabel} Label Cropper
+                    </h3>
+                    <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                      4x6&quot; Thermal &amp; A4 (2-in-1 / 4-in-1)
+                    </p>
+                  </div>
                 </div>
                 <ArrowUpRight className="h-4 w-4 shrink-0 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2563EB]" />
               </a>

@@ -201,3 +201,32 @@ export async function generateCroppedPdf(
 
   return outDoc.save();
 }
+
+
+export interface MergePdfItem {
+  file: File;
+  rotation: 0 | 90 | 180 | 270;
+}
+
+/**
+ * Merge multiple PDF files into a single PDF, applying per-file rotation before merging.
+ */
+export async function mergePdfFiles(items: MergePdfItem[]): Promise<Uint8Array> {
+  const mergedPdf = await PDFDocument.create();
+
+  for (const item of items) {
+    const bytes = await item.file.arrayBuffer();
+    const srcPdf = await PDFDocument.load(bytes);
+    const copiedPages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
+
+    for (const page of copiedPages) {
+      if (item.rotation !== 0) {
+        const existingAngle = page.getRotation().angle;
+        page.setRotation(degrees((existingAngle + item.rotation) % 360));
+      }
+      mergedPdf.addPage(page);
+    }
+  }
+
+  return mergedPdf.save();
+}
