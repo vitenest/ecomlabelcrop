@@ -132,37 +132,66 @@ export function App() {
   }, [route]);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      {/* Subtle decorative background glow */}
+    <div className="relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-[#070B14] dark:text-slate-100">
+      {/* Architectural grid + ambient dual-tone glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[420px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(37,99,235,0.12),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(59,130,246,0.18),transparent)]"
+        className="bg-grid-pattern pointer-events-none fixed inset-0 z-0 [mask-image:radial-gradient(ellipse_85%_65%_at_50%_0%,#000_55%,transparent_100%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[520px] bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(37,99,235,0.14),transparent)] dark:bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(59,130,246,0.22),transparent)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed right-0 top-24 z-0 h-[360px] w-[360px] rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/15"
       />
 
       <Navbar onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} />
 
-      {/* Top Leaderboard Ad Slot */}
-      <AdSlot slotId="top-leaderboard" format="leaderboard" className="relative z-10 pt-4" />
+      <main className="relative z-10 pb-20 lg:pb-12">
+        {/* Hero */}
+        <section className="mx-auto max-w-[1040px] px-4 pb-8 pt-8 text-center sm:px-6 sm:pt-12">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/90 px-3.5 py-1 text-xs font-semibold text-blue-700 shadow-xs backdrop-blur-sm dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            100% Client-Side • Zero Server Uploads • Instant PDF Processing
+          </div>
 
-      <main className="relative z-10 pb-20 lg:pb-8">
-        {/* Compact Hero */}
-        <div className="mx-auto max-w-[1040px] px-4 pb-6 pt-6 text-center sm:px-6 sm:pt-8">
-          <h1 className="bg-gradient-to-b from-slate-900 to-slate-700 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl lg:text-4xl dark:from-white dark:to-slate-300">
+          <h1 className="mx-auto max-w-3xl bg-gradient-to-b from-slate-950 via-slate-800 to-slate-600 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl lg:text-5xl dark:from-white dark:via-slate-100 dark:to-slate-400">
             {route.h1}
           </h1>
-          <p className="mx-auto mt-2.5 max-w-2xl text-sm text-slate-600 sm:text-base dark:text-slate-400">
+          <p className="mx-auto mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
             {route.subtitle}
           </p>
-        </div>
 
-        {/* 2-Step Interactive Workspace */}
+          {/* Feature Highlights */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+              Thermal 4×6&quot; &amp; A4 (2-in-1 / 4-in-1)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+              Merge &amp; Rotate Multi-PDFs
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              9+ Indian Marketplaces
+            </span>
+          </div>
+        </section>
+
+        {/* Interactive Workspace */}
         <LabelWorkspace
           selectedPlatform={route.platformId}
           onPlatformChange={handlePlatformChange}
         />
 
         {/* In-Content Ad Slot */}
-        <AdSlot slotId="below-workspace" format="in-content" className="mt-8" />
+        <AdSlot slotId="below-workspace" format="in-content" className="mt-10" />
 
         {/* On-Page SEO Content */}
         <SeoSections route={route} onNavigate={navigate} />
@@ -171,7 +200,7 @@ export function App() {
         <AdSlot slotId="footer-banner" format="footer" className="mb-4" />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-8 text-center text-sm text-slate-600 transition-colors dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+      <footer className="relative z-10 border-t border-slate-200/80 bg-white/80 py-8 text-center text-sm text-slate-600 backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-950/80 dark:text-slate-400">
         <div className="mx-auto max-w-[1040px] space-y-1.5 px-4 sm:px-6">
           <p>
             © {new Date().getFullYear()} EcomLabel Crop • Powered by{' '}
