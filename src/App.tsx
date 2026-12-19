@@ -137,8 +137,8 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
       {page.tool === 'crop' && (
         <section className="bg-well py-14 lg:py-16">
           <div className="wrap">
-            <h2 className="heading text-center">Print on 4×6 or A4</h2>
-            <ul className="mt-9 grid grid-cols-3 gap-4">
+            <h2 className="heading text-center">Print on thermal 4×6, A6, A5 or A4</h2>
+            <ul className="mt-9 grid grid-cols-3 gap-x-4 gap-y-10">
               {PRESETS.map((item) => (
                 <li key={item.id} className="flex flex-col items-center text-center">
                   <span className="flex h-26 items-end sm:h-36">
@@ -309,6 +309,7 @@ export function App({ path: firstPath }: { path: string }) {
                   platform={page.platform}
                   controls={controls}
                   onAutomatic={() => navigate('/')}
+                  onMerge={() => navigate('/merge-label-pdf')}
                   onOpen={setOpen}
                 />
               ) : (

@@ -1,13 +1,29 @@
 export type MarketplaceId = 'amazon' | 'flipkart' | 'meesho' | 'myntra' | 'ajio' | 'jiomart' | 'snapdeal' | 'glowroad';
 
 export type PlatformId = 'auto' | MarketplaceId | 'custom';
-export type PresetId = 'thermal-4x6' | 'a4-4up' | 'a4-2up';
+export type PresetId = 'thermal-4x6' | 'a6' | 'a5' | 'a4-1up' | 'a4-2up' | 'a4-4up';
 
-export const PRESETS: { id: PresetId; label: string; hint: string; perSheet: number }[] = [
-  { id: 'thermal-4x6', label: '4×6', hint: '1 label per page', perSheet: 1 },
-  { id: 'a4-4up', label: '4 on A4', hint: '2 × 2 sheet', perSheet: 4 },
-  { id: 'a4-2up', label: '2 on A4', hint: '2 per sheet', perSheet: 2 },
+interface Preset {
+  id: PresetId;
+  label: string;
+  hint: string;
+  perSheet: 1 | 2 | 4;
+  /** Width and height in points. */
+  paper: [number, number];
+}
+
+const A4: Preset['paper'] = [595.28, 841.89];
+
+export const PRESETS: Preset[] = [
+  { id: 'thermal-4x6', label: 'Thermal 4×6', hint: '1 label per page', perSheet: 1, paper: [288, 432] },
+  { id: 'a6', label: 'A6', hint: '1 label per page', perSheet: 1, paper: [297.64, 419.53] },
+  { id: 'a5', label: 'A5', hint: '1 label per page', perSheet: 1, paper: [419.53, 595.28] },
+  { id: 'a4-1up', label: 'A4, 1 label', hint: 'Full page', perSheet: 1, paper: A4 },
+  { id: 'a4-2up', label: 'A4, 2 labels', hint: '2 per sheet', perSheet: 2, paper: A4 },
+  { id: 'a4-4up', label: 'A4, 4 labels', hint: '2 × 2 sheet', perSheet: 4, paper: A4 },
 ];
+
+export const presetOf = (id: PresetId) => PRESETS.find((preset) => preset.id === id)!;
 
 export const PLATFORM_LABELS: Record<PlatformId, string> = {
   auto: 'Auto-detect',

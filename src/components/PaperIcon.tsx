@@ -1,7 +1,10 @@
 import type { PresetId } from '../lib/platforms';
 
 const LABELS: Record<PresetId, { width: number; height: number; cells: [number, number, number, number][] }> = {
-  'thermal-4x6': { width: 18, height: 26, cells: [[3, 3, 12, 20]] },
+  'thermal-4x6': { width: 17, height: 25, cells: [[3, 3, 11, 19]] },
+  a6: { width: 18, height: 25, cells: [[3, 3, 12, 19]] },
+  a5: { width: 20, height: 28, cells: [[3, 3, 14, 22]] },
+  'a4-1up': { width: 22, height: 30, cells: [[3, 3, 16, 24]] },
   'a4-4up': {
     width: 22,
     height: 30,

@@ -31,7 +31,7 @@ const FREE = {
 };
 const SIZE = {
   q: 'My label prints too small or cut off. What should I check?',
-  a: 'In the print window, choose the paper size 4 × 6 inch (100 × 150 mm) for a thermal printer or A4 for a normal one, and set the scale to 100% or "Actual size".',
+  a: 'In the print window, choose the same paper size as your export size, such as 4 × 6 inch (100 × 150 mm), A6 or A4, and set the scale to 100% or "Actual size".',
 };
 
 export const PAGES: Page[] = [
@@ -74,7 +74,7 @@ export const PAGES: Page[] = [
       items: [
         'Download the label PDF from your seller panel.',
         'Add one or more PDFs above. Every page is checked for its label.',
-        'Choose 4×6 thermal, A4 with 4 labels or A4 with 2 labels.',
+        'Choose the export size: thermal 4×6, A6, A5, or A4 with 1, 2 or 4 labels.',
         'Check the print preview, then download one PDF with all labels.',
       ],
     },
@@ -501,7 +501,7 @@ export const PAGES: Page[] = [
         heading: 'Merge or crop: which one do I need?',
         paragraphs: [
           'Use merge when the pages are already the right size and you only want one file. Use the label cropper when the label shares a page with an invoice or white space.',
-          'The cropper also joins files, so you do not have to merge first.',
+          'PDFs you cropped in the same tab are offered here, so you can merge them without choosing the files again. The list is gone when you close the tab.',
         ],
       },
     ],
@@ -541,7 +541,7 @@ export const PAGES: Page[] = [
       {
         heading: 'Your files',
         paragraphs: [
-          'PDFs are opened, cropped and merged by your own browser. They are not uploaded, and they are gone from the page when you close it.',
+          'PDFs are opened, cropped and merged by your own browser. They are not uploaded. PDFs you cropped stay in the open tab so you can merge them, and everything is gone when you close or reload it.',
         ],
       },
       {

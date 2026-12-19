@@ -4,7 +4,7 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 // "?worker" builds a .js file. Servers often send .mjs with a type that browsers refuse to run.
 import PdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker';
 import { detectLabel, inkFromPixels, type Box, type Detection, type InkMap, type TextPiece } from './detect';
-import { detectPlatform, type MarketplaceId, type PresetId } from './platforms';
+import { detectPlatform, presetOf, type MarketplaceId, type PresetId } from './platforms';
 
 // Passed to every document, because closing a document also closes a worker it was not given.
 const worker = new pdfjs.PDFWorker({ port: new PdfWorker() as unknown as null });
@@ -42,8 +42,6 @@ export interface LabelRef {
   box: Box;
 }
 
-const THERMAL = { width: 288, height: 432 }; // 4 x 6 inches
-const A4 = { width: 595.28, height: 841.89 };
 const SCAN_SIZE = 900;
 
 export function readableError(error: unknown, name: string): string {
@@ -240,24 +238,17 @@ export async function buildLabelPdf(labels: LabelRef[], options: CropOptions): P
   const out = await PDFDocument.create();
   const pieces = await cutOut(out, labels);
 
-  if (options.preset === 'thermal-4x6') {
-    for (const piece of pieces) {
-      place(out.addPage([THERMAL.width, THERMAL.height]), piece, { x: 0, y: 0, ...THERMAL }, options);
-    }
-    return out.save();
-  }
-
-  const four = options.preset === 'a4-4up';
-  const perSheet = four ? 4 : 2;
+  const { paper, perSheet } = presetOf(options.preset);
+  const [paperWidth, paperHeight] = paper;
   for (let start = 0; start < pieces.length; start += perSheet) {
     const batch = pieces.slice(start, start + perSheet);
     // Two tall labels fit best side by side on a sheet turned to landscape, two wide ones below each other.
     const [first] = batch;
     const tall = first.turn % 180 === 0 ? first.height > first.width : first.width > first.height;
-    const landscape = !four && tall;
-    const width = landscape ? A4.height : A4.width;
-    const height = landscape ? A4.width : A4.height;
-    const columns = four || landscape ? 2 : 1;
+    const landscape = perSheet === 2 && tall;
+    const width = landscape ? paperHeight : paperWidth;
+    const height = landscape ? paperWidth : paperHeight;
+    const columns = perSheet === 4 || landscape ? 2 : 1;
     const rows = perSheet / columns;
     const sheet = out.addPage([width, height]);
     batch.forEach((piece, i) => {
@@ -322,7 +313,8 @@ export async function drawPdf(bytes: Uint8Array, canvas: HTMLCanvasElement, cssW
 
 export interface MergeItem {
   id: string;
-  file: File;
+  name: string;
+  data: () => Promise<ArrayBuffer | Uint8Array>;
   rotation: Rotation;
 }
 
@@ -332,13 +324,13 @@ export async function mergePdfs(items: MergeItem[]): Promise<Uint8Array> {
   for (const item of items) {
     let source: PDFDocument;
     try {
-      source = await PDFDocument.load(await item.file.arrayBuffer());
+      source = await PDFDocument.load(await item.data());
     } catch (error) {
       const locked = /encrypted/i.test(String(error));
       throw new Error(
         locked
-          ? `${item.file.name} is protected and cannot be merged. Save an unprotected copy first.`
-          : `${item.file.name} could not be read. It may be damaged or not a PDF.`,
+          ? `${item.name} is protected and cannot be merged. Save an unprotected copy first.`
+          : `${item.name} could not be read. It may be damaged or not a PDF.`,
       );
     }
     for (const page of await merged.copyPages(source, source.getPageIndices())) {

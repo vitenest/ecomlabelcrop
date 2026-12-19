@@ -5,10 +5,12 @@ import { CropFrame } from './CropFrame';
 import { DownloadSheet, type DownloadJob } from './DownloadSheet';
 import { DropArea, EmptyState, FilePicker, isPdf } from './DropZone';
 import { MarketIcon } from './MarketIcon';
+import { MergeOffer } from './MergeOffer';
 import { PaperIcon } from './PaperIcon';
+import { dropCropped, isDownloaded, markDownloaded, putCropped } from '../lib/cropped';
 import type { Box } from '../lib/detect';
 import type { CropOptions, LabelFile, Rotation } from '../lib/pdf';
-import { PLATFORM_LABELS, PRESETS, type PlatformId, type PresetId } from '../lib/platforms';
+import { PLATFORM_LABELS, PRESETS, presetOf, type PlatformId, type PresetId } from '../lib/platforms';
 import type { CropControls } from '../lib/webmcp';
 
 type Engine = typeof import('../lib/pdf');
@@ -21,11 +23,12 @@ interface CropperProps {
   platform: PlatformId;
   controls: RefObject<CropControls | null>;
   onAutomatic: () => void;
+  onMerge: () => void;
   /** Files are open, so the tool needs the full width. */
   onOpen: (open: boolean) => void;
 }
 
-export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProps) {
+export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: CropperProps) {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [files, setFiles] = useState<LabelFile[]>([]);
   const [index, setIndex] = useState(0);
@@ -64,6 +67,27 @@ export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProp
 
   useEffect(() => setSaved(''), [files, options]);
 
+  // Every open file is offered on the merge page, cropped as it is here.
+  useEffect(() => {
+    if (!engine) return;
+    for (const file of files) {
+      const own = engine.listLabels([file], options);
+      if (!own.length) {
+        dropCropped(file.id);
+        continue;
+      }
+      putCropped({
+        id: file.id,
+        name: file.name,
+        size: file.bytes.length,
+        platform: file.platform,
+        labels: own.length,
+        paper: presetOf(options.preset).label,
+        data: () => engine.buildLabelPdf(own, options),
+      });
+    }
+  }, [engine, files, options]);
+
   useEffect(() => {
     const canvas = pageCanvas.current;
     if (!engine || !active || !canvas) return;
@@ -81,7 +105,7 @@ export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProp
   useEffect(() => {
     const canvas = printCanvas.current;
     if (!engine || printIndex < 0 || !canvas) return;
-    const { perSheet } = PRESETS.find((p) => p.id === options.preset)!;
+    const { perSheet } = presetOf(options.preset);
     const start = Math.floor(printIndex / perSheet) * perSheet;
     const abort = new AbortController();
     const timer = setTimeout(async () => {
@@ -129,6 +153,8 @@ export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProp
     setFiles((before) => before.filter((f) => f !== file));
     setIndex(0);
     setErrors([]);
+    if (isDownloaded(file.id)) return; // the merge page still needs it
+    dropCropped(file.id);
     setTimeout(() => engine?.closeFile(file), 500); // after the previews have let go of it
   }
 
@@ -138,8 +164,11 @@ export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProp
     return `${names.size === 1 && only ? `${only}-` : ''}labels-${preset}.pdf`;
   }
 
+  const markLabels = () => markDownloaded(new Set(labels.map((label) => label.file.id)));
+
   function openSheet() {
     if (!engine) return;
+    markLabels();
     setJob({
       what: count(labels.length, 'label'),
       fileName: fileName(),
@@ -155,6 +184,7 @@ export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProp
     try {
       const bytes = await engine.buildLabelPdf(labels, options);
       engine.savePdf(bytes, fileName());
+      markLabels();
       setSaved(`${count(labels.length, 'label')} saved. Print at 100% or "Actual size".`);
       return labels.length;
     } catch {
@@ -210,12 +240,13 @@ export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProp
             from={platform === 'auto' || platform === 'custom' ? 'Any marketplace' : PLATFORM_LABELS[platform]}
             fromHint="A4 PDF with invoice"
             to="Your printer"
-            toHint="4×6 or A4 labels"
+            toHint="Thermal, A6 or A4 labels"
             cutsInvoice
             busy={preparing || undefined}
             onFiles={addFiles}
           />
         </div>
+        <MergeOffer className="mx-auto mt-6 max-w-[45.5rem]" onMerge={onMerge} />
       </DropArea>
     );
   }
@@ -299,7 +330,7 @@ export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProp
 
           <div className="mx-auto w-full max-w-md @xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @4xl:col-start-3 @4xl:row-span-1">
             <fieldset>
-              <legend className="mb-2 flex h-9 items-center text-sm font-semibold">Paper</legend>
+              <legend className="mb-2 flex h-9 items-center text-sm font-semibold">Export size</legend>
               <div className="grid grid-cols-3 gap-1 rounded-xl bg-well p-1">
                 {PRESETS.map((item) => (
                   <label
@@ -397,6 +428,7 @@ export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProp
             <p role="status" className="mt-2 min-h-6 text-center text-sm text-muted">
               {saved || (leftOut > 0 && `${count(leftOut, 'invoice or empty page')} left out`)}
             </p>
+            <MergeOffer className="mt-4" onMerge={onMerge} />
             <AdSpace place="below-download" className="mt-6" />
           </div>
         </div>
