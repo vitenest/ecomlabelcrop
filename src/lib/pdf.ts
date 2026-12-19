@@ -4,7 +4,7 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 // "?worker" builds a .js file. Servers often send .mjs with a type that browsers refuse to run.
 import PdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker';
 import { detectLabel, inkFromPixels, type Box, type Detection, type InkMap, type TextPiece } from './detect';
-import { detectPlatform, presetOf, type MarketplaceId, type PresetId } from './platforms';
+import { detectPlatform, presetOf, type SourceId, type PresetId } from './platforms';
 
 // Passed to every document, because closing a document also closes a worker it was not given.
 const worker = new pdfjs.PDFWorker({ port: new PdfWorker() as unknown as null });
@@ -22,7 +22,8 @@ export interface LabelFile {
   bytes: Uint8Array;
   doc: pdfjs.PDFDocumentProxy;
   pages: PageScan[];
-  platform: MarketplaceId | null;
+  /** Read from the text, else the marketplace chosen on the page. */
+  platform: SourceId | null;
 }
 
 export interface CropOptions {
@@ -95,7 +96,7 @@ export async function openLabelFile(file: File, onPage?: (done: number, total: n
   // pdf.js hands its copy to the worker, which empties it here.
   const doc = await pdfjs.getDocument({ data: bytes.slice(), worker }).promise;
   const pages: PageScan[] = [];
-  let platform: MarketplaceId | null = null;
+  let platform: SourceId | null = null;
   for (let n = 1; n <= doc.numPages; n++) {
     const { scan, text } = await scanPage(await doc.getPage(n));
     pages.push(scan);

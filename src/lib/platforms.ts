@@ -1,6 +1,8 @@
 export type MarketplaceId = 'amazon' | 'flipkart' | 'meesho' | 'myntra' | 'ajio' | 'jiomart' | 'snapdeal' | 'glowroad';
 
-export type PlatformId = 'auto' | MarketplaceId | 'website' | 'custom';
+/** Where an order comes from. */
+export type SourceId = MarketplaceId | 'website';
+export type PlatformId = 'auto' | SourceId | 'custom';
 export type PresetId = 'thermal-4x6' | 'a6' | 'a5' | 'a4-1up' | 'a4-2up' | 'a4-4up';
 
 interface Preset {

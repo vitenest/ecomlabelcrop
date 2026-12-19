@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Download, FileText, X } from 'lucide-react';
 import { MarketIcon } from './MarketIcon';
 import { MergeOffer } from './MergeOffer';
+import { PLATFORM_LABELS } from '../lib/platforms';
 import { croppedName, dropCropped, useCropped, type CroppedPdf } from '../lib/cropped';
 
 /** One cropped PDF with its own buttons. */
@@ -18,6 +19,7 @@ export function CroppedRow({ pdf, children }: { pdf: CroppedPdf; children: React
           {pdf.name}
         </span>
         <span className="block text-muted">
+          {pdf.platform && `${PLATFORM_LABELS[pdf.platform]}: `}
           {pdf.labels} {pdf.labels === 1 ? 'label' : 'labels'}, {pdf.paper}
         </span>
       </span>
@@ -34,9 +36,17 @@ export function CroppedRow({ pdf, children }: { pdf: CroppedPdf; children: React
   );
 }
 
+interface CroppedListProps {
+  className: string;
+  /** Without it the list has no offer to merge. */
+  onMerge?: () => void;
+  /** Files that are open in the tool, so they are not listed twice. */
+  except?: string[];
+}
+
 /** Everything cropped in this tab, to download again or to merge. */
-export function CroppedList({ className, onMerge }: { className: string; onMerge: () => void }) {
-  const cropped = useCropped();
+export function CroppedList({ className, onMerge, except = [] }: CroppedListProps) {
+  const cropped = useCropped().filter((pdf) => !except.includes(pdf.id));
   const [error, setError] = useState('');
   if (!cropped.length) return null;
 
@@ -70,7 +80,7 @@ export function CroppedList({ className, onMerge }: { className: string; onMerge
           </CroppedRow>
         ))}
       </ul>
-      <MergeOffer className="mt-3" onMerge={onMerge} />
+      {onMerge && <MergeOffer className="mt-3" onMerge={onMerge} />}
     </section>
   );
 }

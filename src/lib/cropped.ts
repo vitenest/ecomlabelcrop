@@ -1,13 +1,13 @@
 /** The PDFs cropped in this tab, offered on the merge page. Kept in memory only: closing or reloading the tab clears it. */
 import { useSyncExternalStore } from 'react';
-import type { MarketplaceId } from './platforms';
+import type { SourceId } from './platforms';
 
 export interface CroppedPdf {
   id: string;
   name: string;
   /** Size of the original file. Together with the name it shows that a file was opened again. */
   size: number;
-  platform: MarketplaceId | null;
+  platform: SourceId | null;
   labels: number;
   paper: string;
   /** Stays in the list when the file is removed from the cropper. */

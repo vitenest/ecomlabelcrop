@@ -48,6 +48,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
   const isPhone = useDevice() === 'mobile';
   const cropped = useCropped();
   const result = useRef<HTMLElement>(null);
+  const shownPlatform = useRef(platform);
   const pageCanvas = useRef<HTMLCanvasElement>(null);
   const printCanvas = useRef<HTMLCanvasElement>(null);
 
@@ -70,6 +71,15 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
     const first = files[0].pages[0].withoutInvoice;
     setManualBox((box) => box ?? (first.kind === 'label' ? first.box : START_BOX));
   }, [platform, files]);
+
+  // Choosing another marketplace starts afresh: what is downloaded leaves the tool and stays in the list below it.
+  // Not when switching between automatic and custom, which crops the same labels in another way.
+  useEffect(() => {
+    const before = shownPlatform.current;
+    shownPlatform.current = platform;
+    if (before === platform || platform === 'custom' || (before === 'custom' && platform === 'auto')) return;
+    files.filter((file) => isDownloaded(file.id)).forEach(removeFile);
+  }, [platform]);
 
   useEffect(() => {
     setSaved('');
@@ -148,9 +158,11 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
       const added: LabelFile[] = [];
       for (const file of pdfs) {
         try {
-          added.push(
-            await loaded.openLabelFile(file, (done, total) => setBusy(`Finding labels: page ${done} of ${total}`)),
+          const opened = await loaded.openLabelFile(file, (done, total) =>
+            setBusy(`Finding labels: page ${done} of ${total}`),
           );
+          if (platform !== 'auto' && platform !== 'custom') opened.platform ??= platform;
+          added.push(opened);
         } catch (error) {
           problems.push(loaded.readableError(error, file.name));
         }
@@ -559,6 +571,8 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
           </div>
         </div>
       </div>
+      {/* The offer to merge is next to the download button here. */}
+      <CroppedList className="mt-8 border-t border-line pt-6" except={files.map((file) => file.id)} />
       {job && <DownloadSheet job={job} onMerge={onMerge} onClose={() => setJob(null)} />}
     </DropArea>
   );
