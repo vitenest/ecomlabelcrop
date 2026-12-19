@@ -527,6 +527,51 @@ export const PAGES: Page[] = [
     updated: UPDATED,
   },
   {
+    slug: '/about-us',
+    tool: 'none',
+    platform: 'auto',
+    name: 'About us',
+    title: 'About Us: The Team Behind EcomLabel Crop',
+    description:
+      'EcomLabel Crop is a free label tool for online sellers in India, made by ViteNest. Read why it exists, how it works and how it stays free.',
+    keywords: ['about ecomlabel crop', 'vitenest', 'shipping label tool for sellers'],
+    h1: 'About us',
+    intro: 'A free label tool for people who sell online.',
+    sections: [
+      {
+        heading: 'What is EcomLabel Crop?',
+        paragraphs: [
+          'EcomLabel Crop is a free website that turns marketplace label PDFs into labels that are ready to print. It finds the shipping label on each page, leaves out the tax invoice, and saves the labels for thermal 4×6, A6, A5 or A4 paper.',
+          'It works with label PDFs from Flipkart, Meesho, Amazon, Myntra, Ajio, JioMart, Snapdeal and GlowRoad. For any other label, you can draw the crop area yourself.',
+        ],
+      },
+      {
+        heading: 'Why did we make it?',
+        paragraphs: [
+          'Marketplaces often put the label and the invoice on one A4 page. Sellers then cut paper by hand or crop every PDF one by one. We wanted that to take a few clicks, for one order or for many.',
+        ],
+      },
+      {
+        heading: "How do we protect your customers' data?",
+        paragraphs: [
+          'Your PDFs stay on your device. Labels carry names, addresses and phone numbers, so all the work happens in your own browser and nothing is uploaded to us.',
+        ],
+      },
+      {
+        heading: 'How does it stay free?',
+        paragraphs: ['Ads pay for the website. There is no sign-up, no watermark and no daily limit.'],
+      },
+      {
+        heading: 'Who is behind it?',
+        paragraphs: [
+          'EcomLabel Crop is a product of ViteNest (vitenest.com) and is developed by ViteRank (viterank.com).',
+        ],
+      },
+    ],
+    faqs: [],
+    updated: UPDATED,
+  },
+  {
     slug: '/privacy',
     tool: 'none',
     platform: 'auto',
@@ -560,6 +605,65 @@ export const PAGES: Page[] = [
         heading: 'Visitor statistics',
         paragraphs: [
           'This site can use Google Tag Manager to measure visits. The measuring tools it loads may use cookies and receive your IP address and the pages you open. They do not receive your PDFs.',
+        ],
+      },
+    ],
+    faqs: [],
+    updated: UPDATED,
+  },
+  {
+    slug: '/terms-and-conditions',
+    tool: 'none',
+    platform: 'auto',
+    name: 'Terms and conditions',
+    title: 'Terms and Conditions of EcomLabel Crop',
+    description:
+      'The rules for using EcomLabel Crop: free use, your files, checking labels before printing, marketplace names, ads and our responsibility.',
+    keywords: ['ecomlabel crop terms', 'terms and conditions'],
+    h1: 'Terms and conditions',
+    intro: 'By using EcomLabel Crop, you agree to these terms.',
+    sections: [
+      {
+        heading: 'Using the website',
+        paragraphs: [
+          'You may use EcomLabel Crop for free, for private and business work. Please do not use it for anything unlawful, try to break or overload it, or copy the website and offer it as your own.',
+        ],
+      },
+      {
+        heading: 'Your files',
+        paragraphs: [
+          'Your PDFs remain yours, and they are processed on your own device. We do not receive them, so we cannot restore a file that you lose. Keep the original PDF until your order has been delivered.',
+          'Only use labels that you are allowed to use, and handle the customer details on them as the law and your marketplace require.',
+        ],
+      },
+      {
+        heading: 'Check every label before you print',
+        paragraphs: [
+          'Labels are found automatically, and the result can be wrong. Before you ship, check that the barcode, address and order details are complete and can be read, and that you include any invoice the marketplace or the law asks for.',
+        ],
+      },
+      {
+        heading: 'Marketplace names and logos',
+        paragraphs: [
+          'EcomLabel Crop is an independent tool. It is not connected to, approved by or sponsored by Flipkart, Meesho, Amazon, Myntra, Ajio, JioMart, Snapdeal, GlowRoad or any courier. Their names and logos belong to their owners and are only used to show which labels the tool supports.',
+        ],
+      },
+      {
+        heading: 'Ads and other websites',
+        paragraphs: [
+          'The website shows ads and links to other websites. Those websites are run by others, who are responsible for their content, products and privacy rules.',
+        ],
+      },
+      {
+        heading: 'Our responsibility',
+        paragraphs: [
+          'The tool is offered as it is, without a guarantee that it is always available or free of mistakes. As far as the law allows, we are not responsible for losses from using it, such as rejected or delayed parcels, marketplace penalties or wrongly printed labels.',
+        ],
+      },
+      {
+        heading: 'Changes to these terms',
+        paragraphs: [
+          'We can change the tool and these terms. The terms on this page are the ones that apply when you use the website.',
         ],
       },
     ],

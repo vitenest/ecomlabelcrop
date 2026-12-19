@@ -218,13 +218,14 @@ function Footer({ navigate }: { navigate: Navigate }) {
             <a href="https://vitenest.com/" target="_blank" rel="noopener" className="credit">
               ViteNest
             </a>
-            . Developed by{' '}
+            .
+          </p>
+          <p>
+            Developed by{' '}
             <a href="https://viterank.com/" target="_blank" rel="noopener" className="credit">
               ViteRank
             </a>
-            .
           </p>
-          <p>Not connected to the marketplaces named here.</p>
         </div>
       </div>
     </footer>

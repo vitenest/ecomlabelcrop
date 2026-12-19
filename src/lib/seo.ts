@@ -1,4 +1,5 @@
 import { PAGES, cropPages, type Page } from './pages';
+import { PRESETS } from './platforms';
 
 export const SITE = 'https://ecomlabelcrop.com';
 export const NAME = 'EcomLabel Crop';
@@ -125,7 +126,7 @@ export function llms(): string {
 
 ${home.steps?.items.map((step, i) => `${i + 1}. ${step}`).join('\n')}
 
-Output sizes: 4×6 inch (one label per page), A4 with 4 labels, A4 with 2 labels.
+Output sizes: ${PRESETS.map((preset) => preset.label).join('; ')}.
 
 ## Label croppers
 
