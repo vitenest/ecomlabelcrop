@@ -101,7 +101,7 @@ export const PAGES: Page[] = [
       PRIVATE,
       {
         q: 'Which marketplaces work?',
-        a: 'Flipkart, Meesho, Amazon India, Myntra, Ajio, JioMart, Snapdeal and GlowRoad labels can be cropped. For any other marketplace or courier you can draw the crop area yourself.',
+        a: 'Flipkart, Meesho, Amazon India, Myntra, Ajio, JioMart, Snapdeal and GlowRoad labels can be cropped, and so can courier labels for orders from your own website. For any other marketplace or courier you can draw the crop area yourself.',
       },
       {
         q: 'Can I crop many labels at once?',
@@ -554,6 +554,65 @@ export const PAGES: Page[] = [
       },
       PRIVATE,
       FREE,
+    ],
+    updated: UPDATED,
+  },
+  {
+    slug: '/website-order-label-cropper',
+    tool: 'crop',
+    platform: 'website',
+    name: 'Website',
+    title: 'Website Order Label Crop: Shopify & WooCommerce, Free 4x6',
+    description:
+      'Crop shipping labels for orders from your own website, such as Shopify or WooCommerce. Trim courier label PDFs to 4x6 thermal, A6 or A4, in bulk and free.',
+    keywords: [
+      'website order label crop',
+      'shopify shipping label 4x6',
+      'woocommerce shipping label 4x6',
+      'own website order label print',
+      'd2c shipping label crop',
+      'courier label crop',
+    ],
+    h1: 'Website order label crop tool',
+    intro: 'Print courier labels for orders from your own online store on 4×6 stickers or A4 sheets.',
+    sections: [
+      {
+        heading: 'Which website orders does this work for?',
+        paragraphs: [
+          'It works for any store, such as Shopify, WooCommerce, Magento or a website made for you, as long as your courier or shipping app gives you the label as a PDF.',
+          'The tool looks at the page and not at the shop. It keeps the label, cuts away a tax invoice below it and trims the white space.',
+        ],
+      },
+      {
+        heading: 'What if the label of my courier is not found correctly?',
+        paragraphs: [
+          'Couriers use many layouts. If a part is missing, open the Custom page and draw the crop area yourself. It is then used for every page of the PDF.',
+        ],
+      },
+      {
+        heading: 'Can I print website and marketplace orders together?',
+        paragraphs: [
+          'Yes. Add the PDFs from your website, Flipkart, Meesho or Amazon at the same time and choose one export size. You get one PDF for all orders of the day.',
+        ],
+      },
+    ],
+    steps: {
+      heading: 'How to crop website order labels',
+      items: [
+        'Download the label PDF from your courier or shipping app.',
+        'Add one or more PDFs above.',
+        'Choose 4×6 thermal, A6, A5 or A4.',
+        'Crop, then download one PDF with all labels.',
+      ],
+    },
+    faqs: [
+      {
+        q: 'Do I have to connect my Shopify or WooCommerce store?',
+        a: 'No. You only add the label PDF. The tool has no access to your store or your orders.',
+      },
+      PRIVATE,
+      FREE,
+      SIZE,
     ],
     updated: UPDATED,
   },

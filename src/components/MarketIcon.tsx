@@ -31,6 +31,12 @@ const DRAWN: Partial<Record<PlatformId, ReactNode>> = {
       />
     </>
   ),
+  website: (
+    <g {...line} strokeWidth={1.7} stroke="var(--icon-mark, var(--surface))">
+      <circle cx="12" cy="12" r="6.500" />
+      <path d="M5.500 12h13M12 5.500c2 1.900 2.800 4 2.800 6.500s-.8 4.600-2.800 6.500c-2-1.900-2.800-4-2.800-6.500s.8-4.600 2.800-6.500z" />
+    </g>
+  ),
   custom: (
     <path
       {...line}

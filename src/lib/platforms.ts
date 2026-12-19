@@ -1,6 +1,6 @@
 export type MarketplaceId = 'amazon' | 'flipkart' | 'meesho' | 'myntra' | 'ajio' | 'jiomart' | 'snapdeal' | 'glowroad';
 
-export type PlatformId = 'auto' | MarketplaceId | 'custom';
+export type PlatformId = 'auto' | MarketplaceId | 'website' | 'custom';
 export type PresetId = 'thermal-4x6' | 'a6' | 'a5' | 'a4-1up' | 'a4-2up' | 'a4-4up';
 
 interface Preset {
@@ -35,6 +35,7 @@ export const PLATFORM_LABELS: Record<PlatformId, string> = {
   jiomart: 'JioMart',
   snapdeal: 'Snapdeal',
   glowroad: 'GlowRoad',
+  website: 'Your website',
   custom: 'Custom',
 };
 

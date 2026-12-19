@@ -20,7 +20,7 @@ export const croppedName = (name: string) => `${name.replace(/\.pdf$/i, '')} (cr
 
 const NONE: CroppedPdf[] = [];
 let list = NONE;
-let wanted: File[] | null = null;
+let brought: File[] = [];
 const listeners = new Set<() => void>();
 
 function update(next: CroppedPdf[]) {
@@ -42,16 +42,18 @@ export const markDownloaded = (ids: Set<string>) =>
 
 export const isDownloaded = (id: string) => list.some((p) => p.id === id && p.downloaded);
 
-/** The merge page opens with every cropped PDF already added, followed by PDFs from the user's device. */
-export const askMerge = (own: File[] = []) => {
-  wanted = own;
+/** PDFs from the user's device that the merge page adds after the cropped ones when it opens. */
+export const bringToMerge = (files: File[]) => {
+  brought = files;
 };
 
-export function takeMerge(): { cropped: CroppedPdf[]; own: File[] } | null {
-  const own = wanted;
-  wanted = null;
-  return own && { cropped: list, own };
+export function takeBrought(): File[] {
+  const files = brought;
+  brought = [];
+  return files;
 }
+
+export const listCroppedPdfs = () => list;
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

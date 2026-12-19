@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Download, Plus, RotateCw, X } from 'lucide-react';
 import { AdSpace } from './AdSpace';
 import { CroppedRow } from './CroppedList';
 import { DownloadSheet, type DownloadJob } from './DownloadSheet';
 import { DropArea, EmptyState, FilePicker, isPdf } from './DropZone';
-import { croppedName, takeMerge, useCropped, type CroppedPdf } from '../lib/cropped';
+import { croppedName, listCroppedPdfs, takeBrought, useCropped, type CroppedPdf } from '../lib/cropped';
 import type { MergeItem, Rotation } from '../lib/pdf';
 
 const fromCropped = ({ id, name, data }: CroppedPdf): MergeItem => ({
@@ -29,10 +29,14 @@ export function Merger({ onOpen }: { onOpen: (open: boolean) => void }) {
     return () => onOpen(false);
   }, [isOpen, onOpen]);
 
-  // Opened from the crop page with "Merge PDF" or "Add my own label".
+  const started = useRef(false);
+  // Everything cropped in this tab is added at once. What the user takes out is offered below the list.
   useEffect(() => {
-    const wanted = takeMerge();
-    if (wanted) addFiles(wanted.own, wanted.cropped.map(fromCropped));
+    if (started.current) return; // React runs this twice in development
+    started.current = true;
+    const ready = listCroppedPdfs().map(fromCropped);
+    const own = takeBrought();
+    if (ready.length || own.length) addFiles(own, ready);
   }, []);
 
   function change(next: MergeItem[]) {
@@ -189,13 +193,14 @@ export function Merger({ onOpen }: { onOpen: (open: boolean) => void }) {
           </ul>
         </section>
       )}
-      {canMerge && (
+      {items.length > 0 && (
         <div className="mx-auto mt-6 max-w-sm">
           <AdSpace place="above-download" />
-          <button type="button" className="btn-primary mt-6 w-full" onClick={openSheet}>
+          <button type="button" className="btn-primary mt-6 w-full" disabled={!canMerge} onClick={openSheet}>
             <Download className="size-5" />
             Download merged PDF
           </button>
+          {!canMerge && <p className="mt-2 text-center text-sm text-muted">Add 1 more PDF to merge.</p>}
           <AdSpace place="below-download" className="mt-8" />
         </div>
       )}

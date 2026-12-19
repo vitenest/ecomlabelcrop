@@ -100,12 +100,15 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
             <p className="mt-2.5 text-lg leading-snug text-balance">{page.intro}</p>
           </div>
           {page.tool === 'crop' && (
-            <nav
-              aria-label="Marketplaces"
-              className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-auto lg:max-w-3xl lg:flex-wrap lg:justify-center lg:px-0"
-            >
+            <nav aria-label="Marketplaces" className="mx-auto mt-5 flex max-w-3xl flex-wrap justify-center gap-2">
               {cropPages.map((item) => (
-                <Link key={item.slug} to={item.slug} navigate={navigate} current={item === page} className="chip">
+                <Link
+                  key={item.slug}
+                  to={item.slug}
+                  navigate={navigate}
+                  current={item === page}
+                  className="chip chip-tile"
+                >
                   <MarketIcon id={item.platform} className="size-7" />
                   {item.name}
                 </Link>

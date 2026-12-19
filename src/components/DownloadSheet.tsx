@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Check, Combine, Download, Loader2, Printer, X } from 'lucide-react';
 import { AdSpace } from './AdSpace';
-import { askMerge } from '../lib/cropped';
 
 export interface DownloadJob {
   /** For example "8 labels". */
@@ -87,14 +86,7 @@ export function DownloadPanel({ job, onMerge, children }: PanelProps) {
             </>
           )}
           {onMerge && (
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => {
-                askMerge();
-                onMerge();
-              }}
-            >
+            <button type="button" className="btn-secondary" onClick={onMerge}>
               <Combine className="size-4" />
               Merge PDF
             </button>
