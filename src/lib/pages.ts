@@ -637,7 +637,7 @@ export const PAGES: Page[] = [
         heading: 'Merge or crop: which one do I need?',
         paragraphs: [
           'Use merge when the pages are already the right size and you only want one file. Use the label cropper when the label shares a page with an invoice or white space.',
-          'PDFs you cropped in the same tab are offered here, so you can merge them without choosing the files again. The list is gone when you close the tab.',
+          'PDFs you cropped in the same tab are offered here, so you can merge them without choosing the files again. You can add your own label PDFs to them. The list is gone when you close the tab.',
         ],
       },
       {

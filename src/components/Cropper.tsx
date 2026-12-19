@@ -431,7 +431,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
 
         {job && (
           <section ref={result} aria-labelledby="download-title" className="mt-6 scroll-mt-4 border-t border-line pt-5">
-            <DownloadPanel job={job} />
+            <DownloadPanel job={job} onMerge={onMerge} />
             <FilePicker
               className="btn-highlight mt-4 min-h-14 font-bold"
               disabled={Boolean(busy)}
@@ -559,7 +559,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
           </div>
         </div>
       </div>
-      {job && <DownloadSheet job={job} onClose={() => setJob(null)} />}
+      {job && <DownloadSheet job={job} onMerge={onMerge} onClose={() => setJob(null)} />}
     </DropArea>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { Check, Download, Loader2, Printer, X } from 'lucide-react';
+import { Check, Combine, Download, Loader2, Printer, X } from 'lucide-react';
 import { AdSpace } from './AdSpace';
+import { askMerge } from '../lib/cropped';
 
 export interface DownloadJob {
   /** For example "8 labels". */
@@ -12,8 +13,15 @@ export interface DownloadJob {
 const sizeOf = (bytes: number) =>
   bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`;
 
+interface PanelProps {
+  job: DownloadJob;
+  /** Opens the merge page with the cropped PDFs. */
+  onMerge?: () => void;
+  children?: ReactNode;
+}
+
 /** Makes the PDF and offers it. There is no waiting time: the button is there as soon as the file is. */
-export function DownloadPanel({ job, children }: { job: DownloadJob; children?: ReactNode }) {
+export function DownloadPanel({ job, onMerge, children }: PanelProps) {
   const [file, setFile] = useState<{ url: string; size: string } | null>(null);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
@@ -78,6 +86,19 @@ export function DownloadPanel({ job, children }: { job: DownloadJob; children?: 
               <span className="min-h-11" aria-hidden="true" />
             </>
           )}
+          {onMerge && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                askMerge();
+                onMerge();
+              }}
+            >
+              <Combine className="size-4" />
+              Merge PDF
+            </button>
+          )}
           <p className="mt-1 text-center text-sm text-muted">Print at 100% or “Actual size”.</p>
         </div>
       )}
@@ -85,7 +106,7 @@ export function DownloadPanel({ job, children }: { job: DownloadJob; children?: 
   );
 }
 
-export function DownloadSheet({ job, onClose }: { job: DownloadJob; onClose: () => void }) {
+export function DownloadSheet({ job, onMerge, onClose }: Omit<PanelProps, 'children'> & { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -98,7 +119,7 @@ export function DownloadSheet({ job, onClose }: { job: DownloadJob; onClose: () 
   return (
     <dialog ref={dialog} className="sheet" aria-labelledby="download-title" onClose={onClose} onClick={clickOutside}>
       <div className="p-5 pb-7 sm:p-6">
-        <DownloadPanel job={job}>
+        <DownloadPanel job={job} onMerge={onMerge}>
           <button
             type="button"
             className="btn-icon -mt-1 -mr-2"

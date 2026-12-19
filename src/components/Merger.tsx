@@ -4,7 +4,7 @@ import { AdSpace } from './AdSpace';
 import { CroppedRow } from './CroppedList';
 import { DownloadSheet, type DownloadJob } from './DownloadSheet';
 import { DropArea, EmptyState, FilePicker, isPdf } from './DropZone';
-import { croppedName, takeMergeAll, useCropped, type CroppedPdf } from '../lib/cropped';
+import { croppedName, takeMerge, useCropped, type CroppedPdf } from '../lib/cropped';
 import type { MergeItem, Rotation } from '../lib/pdf';
 
 const fromCropped = ({ id, name, data }: CroppedPdf): MergeItem => ({
@@ -29,10 +29,10 @@ export function Merger({ onOpen }: { onOpen: (open: boolean) => void }) {
     return () => onOpen(false);
   }, [isOpen, onOpen]);
 
-  // Opened with "Merge cropped PDFs".
+  // Opened from the crop page with "Merge PDF" or "Add my own label".
   useEffect(() => {
-    const all = takeMergeAll();
-    if (all.length) setItems(all.map(fromCropped));
+    const wanted = takeMerge();
+    if (wanted) addFiles(wanted.own, wanted.cropped.map(fromCropped));
   }, []);
 
   function change(next: MergeItem[]) {
@@ -40,10 +40,10 @@ export function Merger({ onOpen }: { onOpen: (open: boolean) => void }) {
     setError('');
   }
 
-  function addFiles(chosen: File[]) {
+  function addFiles(chosen: File[], before = items) {
     const pdfs = chosen.filter(isPdf);
     change([
-      ...items,
+      ...before,
       ...pdfs.map((file) => ({
         id: crypto.randomUUID(),
         name: file.name,
@@ -141,14 +141,14 @@ export function Merger({ onOpen }: { onOpen: (open: boolean) => void }) {
         <Plus className="size-6 shrink-0" strokeWidth={2.5} />
         <span>
           <span className="block text-lg leading-tight font-bold">
-            {canMerge ? 'Add more PDFs' : items.length ? 'Add another PDF' : 'Choose PDF files'}
+            {items.length ? 'Add my own label' : 'Choose PDF files'}
           </span>
           <span className="block text-sm" role="status">
             {canMerge
-              ? `${items.length} PDFs ready to merge`
+              ? `${items.length} PDFs ready to merge. Add more from your device`
               : suggestions.length
                 ? 'You need at least 2 PDFs. Choose files or use your cropped PDFs below'
-                : 'You need at least 2 PDFs to merge'}
+                : 'You need at least 2 PDFs. Choose one from your device'}
           </span>
         </span>
       </FilePicker>
