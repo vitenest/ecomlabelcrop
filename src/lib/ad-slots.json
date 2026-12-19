@@ -1,0 +1,122 @@
+{
+  "places": {
+    "top": {
+      "where": "Above the tool",
+      "phone": {
+        "slot": "top-phone",
+        "width": 320,
+        "height": 50
+      },
+      "desktop": {
+        "slot": "top-desktop",
+        "width": 728,
+        "height": 90
+      }
+    },
+    "above-download": {
+      "where": "Above the download button",
+      "phone": {
+        "slot": "above-download",
+        "width": 300,
+        "height": 50
+      },
+      "desktop": {
+        "slot": "above-download",
+        "width": 300,
+        "height": 50
+      }
+    },
+    "below-download": {
+      "where": "Below the download button",
+      "phone": {
+        "slot": "below-download",
+        "width": 300,
+        "height": 250
+      },
+      "desktop": {
+        "slot": "below-download",
+        "width": 300,
+        "height": 250
+      }
+    },
+    "popup": {
+      "where": "In the download sheet",
+      "phone": {
+        "slot": "popup-phone",
+        "width": 300,
+        "height": 250
+      },
+      "desktop": {
+        "slot": "popup-desktop",
+        "width": 336,
+        "height": 280
+      }
+    },
+    "below-tool": {
+      "where": "Below the tool",
+      "phone": {
+        "slot": "below-tool-phone",
+        "width": 320,
+        "height": 100
+      },
+      "desktop": {
+        "slot": "below-tool-desktop",
+        "width": 728,
+        "height": 90
+      }
+    },
+    "in-content": {
+      "where": "In the text",
+      "phone": {
+        "slot": "in-content-phone",
+        "width": 300,
+        "height": 250
+      },
+      "desktop": {
+        "slot": "in-content-desktop",
+        "width": 728,
+        "height": 90
+      }
+    },
+    "questions": {
+      "where": "Before the questions",
+      "phone": {
+        "slot": "questions-phone",
+        "width": 300,
+        "height": 250
+      },
+      "desktop": {
+        "slot": "questions-desktop",
+        "width": 728,
+        "height": 90
+      }
+    },
+    "footer": {
+      "where": "End of the page",
+      "phone": {
+        "slot": "footer-phone",
+        "width": 320,
+        "height": 100
+      },
+      "desktop": {
+        "slot": "footer-desktop",
+        "width": 728,
+        "height": 90
+      }
+    }
+  },
+  "rails": {
+    "left": {
+      "where": "Left of the tool",
+      "slot": "left-rail",
+      "width": 160,
+      "height": 600
+    },
+    "right": {
+      "where": "Right of the tool",
+      "slot": "right-rail",
+      "width": 160,
+      "height": 600
+    }
+  }
+}

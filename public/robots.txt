@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://vitenest.com/ecomlabelcrop/sitemap.xml
