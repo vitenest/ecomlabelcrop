@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { ChevronLeft, ChevronRight, Crop, Download, Loader2, Plus, RotateCw, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crop, Download, FileText, Loader2, Plus, RotateCw, X } from 'lucide-react';
 import { CropFrame } from './CropFrame';
+import { CropPicture } from './CropPicture';
 import { DropArea, EmptyState, FilePicker, isPdf } from './DropZone';
+import { MarketIcon } from './MarketIcon';
+import { PaperIcon } from './PaperIcon';
 import type { Box } from '../lib/detect';
 import type { CropOptions, LabelFile, Rotation } from '../lib/pdf';
 import { PLATFORM_LABELS, PRESETS, type PlatformId, type PresetId } from '../lib/platforms';
@@ -37,7 +40,7 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
 
   const options = useMemo<CropOptions>(
     () => ({ preset, removeInvoice, rotation, margin, manualBox }),
-    [preset, removeInvoice, rotation, margin, manualBox]
+    [preset, removeInvoice, rotation, margin, manualBox],
   );
   const pages = useMemo(() => files.flatMap((file) => file.pages.map((_, i) => ({ file, page: i + 1 }))), [files]);
   const labels = useMemo(() => engine?.listLabels(files, options) ?? [], [engine, files, options]);
@@ -104,7 +107,7 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
       for (const file of pdfs) {
         try {
           added.push(
-            await loaded.openLabelFile(file, (done, total) => setBusy(`Finding labels: page ${done} of ${total}`))
+            await loaded.openLabelFile(file, (done, total) => setBusy(`Finding labels: page ${done} of ${total}`)),
           );
         } catch (error) {
           problems.push(loaded.readableError(error, file.name));
@@ -166,7 +169,7 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
   });
 
   const problems = errors.length > 0 && (
-    <ul role="alert" className="m-4 space-y-1 rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn">
+    <ul role="alert" className="m-5 space-y-1 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
       {errors.map((error) => (
         <li key={error}>{error}</li>
       ))}
@@ -177,13 +180,20 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
     return (
       <DropArea onFiles={addFiles}>
         {/* Fetches the PDF tools when the user is about to need them. */}
-        <div onPointerEnter={() => void loadEngine().catch(() => {})}>
+        <div
+          className="grid gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_24rem]"
+          onPointerEnter={() => void loadEngine().catch(() => {})}
+        >
           <EmptyState
             title="Drop your label PDFs here"
             hint="One or many files. They stay on your device."
             busy={preparing || undefined}
             onFiles={addFiles}
           />
+          <div className="hidden flex-col items-center justify-center rounded-2xl bg-well p-8 lg:flex">
+            <CropPicture className="w-full" />
+            <p className="mt-5 text-center text-sm text-muted">Label kept, invoice gone, sized for your printer</p>
+          </div>
         </div>
         {problems}
       </DropArea>
@@ -193,25 +203,44 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
   return (
     <DropArea onFiles={addFiles}>
       {problems}
-      <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_17rem]">
-        <section aria-label="Original page" className="border-line p-4 max-md:border-b md:border-r">
-          <div className="mb-3 flex h-8 items-center justify-between gap-2 text-sm">
-            <h2 className="font-semibold">Original</h2>
+      <div className="grid md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_20rem]">
+        <section aria-label="Original page" className="border-line p-5 max-lg:border-b md:border-r">
+          <div className="mb-4 flex h-9 items-center justify-between gap-2 text-sm">
+            <h2 className="text-base font-bold">Original</h2>
             <div className="flex items-center gap-1">
-              <button type="button" className="btn-icon" aria-label="Previous page" disabled={index <= 0} onClick={() => setIndex(index - 1)}>
+              <button
+                type="button"
+                className="btn-icon"
+                aria-label="Previous page"
+                disabled={index <= 0}
+                onClick={() => setIndex(index - 1)}
+              >
                 <ChevronLeft className="size-4" />
               </button>
               <span className="text-muted tabular-nums">
                 {pages.indexOf(active) + 1} / {pages.length}
               </span>
-              <button type="button" className="btn-icon" aria-label="Next page" disabled={index >= pages.length - 1} onClick={() => setIndex(index + 1)}>
+              <button
+                type="button"
+                className="btn-icon"
+                aria-label="Next page"
+                disabled={index >= pages.length - 1}
+                onClick={() => setIndex(index + 1)}
+              >
                 <ChevronRight className="size-4" />
               </button>
             </div>
           </div>
-          <div className="relative mx-auto max-w-md">
-            <canvas ref={pageCanvas} className="block w-full border border-line bg-white" aria-label={`Page ${active.page} of ${active.file.name}`} role="img" />
-            {crop?.kind === 'label' && <CropFrame box={crop.box} onChange={manualBox ? setManualBox : undefined} />}
+          <div className="rounded-2xl bg-well p-5">
+            <div className="relative mx-auto max-w-md shadow-paper">
+              <canvas
+                ref={pageCanvas}
+                className="block w-full bg-white"
+                aria-label={`Page ${active.page} of ${active.file.name}`}
+                role="img"
+              />
+              {crop?.kind === 'label' && <CropFrame box={crop.box} onChange={manualBox ? setManualBox : undefined} />}
+            </div>
           </div>
           <button
             type="button"
@@ -228,53 +257,88 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
           {manualBox && <p className="mt-1 text-sm text-muted">Drag the frame. It is used for every page.</p>}
         </section>
 
-        <section aria-label="Print preview" className="border-line p-4 max-md:border-b md:border-r">
-          <h2 className="mb-3 flex h-8 items-center text-sm font-semibold">Print preview</h2>
-          <canvas
-            ref={printCanvas}
-            role="img"
-            aria-label="The first sheet as it will print"
-            className={`mx-auto w-full max-w-80 border border-line bg-white ${printIndex < 0 ? 'hidden' : 'block'}`}
-          />
-          {printIndex < 0 && (
-            <p className="rounded-lg border border-dashed border-line px-4 py-10 text-center text-sm text-muted">
-              {crop?.kind === 'blank' ? 'This page is empty, so it is left out.' : 'This page is an invoice, so it is left out.'}
-            </p>
-          )}
+        <section aria-label="Print preview" className="border-line p-5 max-lg:border-b lg:border-r">
+          <h2 className="mb-4 flex h-9 items-center text-base font-bold">Print preview</h2>
+          <div className="rounded-2xl bg-well p-5">
+            <canvas
+              ref={printCanvas}
+              role="img"
+              aria-label="The first sheet as it will print"
+              className={`mx-auto w-full max-w-80 bg-white shadow-paper ${printIndex < 0 ? 'hidden' : 'block'}`}
+            />
+            {printIndex < 0 && (
+              <p className="px-4 py-16 text-center text-sm text-muted">
+                {crop?.kind === 'blank'
+                  ? 'This page is empty, so it is left out.'
+                  : 'This page is an invoice, so it is left out.'}
+              </p>
+            )}
+          </div>
         </section>
 
-        <div className="space-y-5 p-4">
+        <div className="space-y-6 p-5 md:max-lg:col-span-2">
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold">Paper</legend>
-            <div className="grid gap-1.5">
+            <legend className="mb-3 text-base font-bold">Paper</legend>
+            <div className="grid gap-2 md:max-lg:grid-cols-3">
               {PRESETS.map((item) => (
                 <label key={item.id} className="choice">
-                  <input type="radio" name="paper" className="accent-accent" checked={preset === item.id} onChange={() => setPreset(item.id)} />
-                  <span className="font-medium">{item.label}</span>
-                  <span className="ml-auto text-xs text-muted">{item.hint}</span>
+                  <input
+                    type="radio"
+                    name="paper"
+                    className="accent-accent"
+                    checked={preset === item.id}
+                    onChange={() => setPreset(item.id)}
+                  />
+                  <span className="flex-1">
+                    <span className="block font-semibold leading-tight">{item.label}</span>
+                    <span className="text-xs text-muted">{item.hint}</span>
+                  </span>
+                  <PaperIcon preset={item.id} />
                 </label>
               ))}
             </div>
           </fieldset>
 
           <label className={`flex items-center gap-2.5 text-sm ${manualBox ? 'opacity-50' : 'cursor-pointer'}`}>
-            <input type="checkbox" className="size-4 accent-accent" checked={removeInvoice} disabled={Boolean(manualBox)} onChange={(e) => setRemoveInvoice(e.target.checked)} />
+            <input
+              type="checkbox"
+              className="size-4 accent-accent"
+              checked={removeInvoice}
+              disabled={Boolean(manualBox)}
+              onChange={(e) => setRemoveInvoice(e.target.checked)}
+            />
             Remove invoice
           </label>
 
           <div className="flex items-center gap-3 text-sm">
-            <button type="button" className="btn-secondary" onClick={() => setRotation(((rotation + 90) % 360) as Rotation)}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setRotation(((rotation + 90) % 360) as Rotation)}
+            >
               <RotateCw className="size-4" />
               Turn
             </button>
             <label className="min-w-0 flex-1">
               <span className="text-xs text-muted">Margin {(margin * 0.3528).toFixed(1)} mm</span>
-              <input type="range" min={0} max={20} value={margin} className="block w-full accent-accent" onChange={(e) => setMargin(Number(e.target.value))} />
+              <input
+                type="range"
+                min={0}
+                max={20}
+                value={margin}
+                className="block w-full accent-accent"
+                onChange={(e) => setMargin(Number(e.target.value))}
+              />
             </label>
           </div>
 
           <div>
-            <button type="button" className="btn-primary w-full" disabled={Boolean(busy) || !labels.length} onClick={() => void download()}>
+            <button
+              type="button"
+              className="btn-primary w-full"
+              disabled={Boolean(busy) || !labels.length}
+              onClick={() => void download()}
+            >
               {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
               {busy || `Download ${count(labels.length, 'label')}`}
             </button>
@@ -287,11 +351,24 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
             <ul className="max-h-40 space-y-1 overflow-y-auto text-sm">
               {files.map((file) => (
                 <li key={file.id} className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate" title={file.name}>
+                  {file.platform ? (
+                    <span title={PLATFORM_LABELS[file.platform]}>
+                      <MarketIcon id={file.platform} />
+                      <span className="sr-only">{PLATFORM_LABELS[file.platform]}</span>
+                    </span>
+                  ) : (
+                    <FileText className="size-6 p-0.5 text-muted" />
+                  )}
+                  <span className="min-w-0 flex-1 truncate font-medium" title={file.name}>
                     {file.name}
                   </span>
-                  {file.platform && <span className="text-xs text-muted">{PLATFORM_LABELS[file.platform]}</span>}
-                  <button type="button" className="btn-icon" aria-label={`Remove ${file.name}`} disabled={Boolean(busy)} onClick={() => removeFile(file)}>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    aria-label={`Remove ${file.name}`}
+                    disabled={Boolean(busy)}
+                    onClick={() => removeFile(file)}
+                  >
                     <X className="size-4" />
                   </button>
                 </li>

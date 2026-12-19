@@ -45,7 +45,7 @@ export function Merger() {
   }
 
   const problem = error && (
-    <p role="alert" className="m-4 rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn">
+    <p role="alert" className="m-5 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
       {error}
     </p>
   );
@@ -53,7 +53,13 @@ export function Merger() {
   if (!items.length) {
     return (
       <DropArea onFiles={addFiles}>
-        <EmptyState title="Drop the PDFs to merge here" hint="Two or more files. They stay on your device." onFiles={addFiles} />
+        <div className="p-3 sm:p-4">
+          <EmptyState
+            title="Drop the PDFs to merge here"
+            hint="Two or more files. They stay on your device."
+            onFiles={addFiles}
+          />
+        </div>
         {problem}
       </DropArea>
     );
@@ -64,28 +70,50 @@ export function Merger() {
       {problem}
       <ol className="divide-y divide-line">
         {items.map((item, i) => (
-          <li key={item.id} className="flex items-center gap-1 px-4 py-2 text-sm">
+          <li key={item.id} className="flex items-center gap-1 px-5 py-3 text-sm">
             <span className="w-6 text-muted tabular-nums">{i + 1}</span>
             <span className="min-w-0 flex-1 truncate font-medium" title={item.file.name}>
               {item.file.name}
             </span>
             {item.rotation > 0 && <span className="px-1 text-muted tabular-nums">{item.rotation}°</span>}
-            <button type="button" className="btn-icon" aria-label={`Turn ${item.file.name} by 90 degrees`} onClick={() => turn(item)}>
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={`Turn ${item.file.name} by 90 degrees`}
+              onClick={() => turn(item)}
+            >
               <RotateCw className="size-4" />
             </button>
-            <button type="button" className="btn-icon" aria-label={`Move ${item.file.name} up`} disabled={i === 0} onClick={() => shift(i, i - 1)}>
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={`Move ${item.file.name} up`}
+              disabled={i === 0}
+              onClick={() => shift(i, i - 1)}
+            >
               <ArrowUp className="size-4" />
             </button>
-            <button type="button" className="btn-icon" aria-label={`Move ${item.file.name} down`} disabled={i === items.length - 1} onClick={() => shift(i, i + 1)}>
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={`Move ${item.file.name} down`}
+              disabled={i === items.length - 1}
+              onClick={() => shift(i, i + 1)}
+            >
               <ArrowDown className="size-4" />
             </button>
-            <button type="button" className="btn-icon" aria-label={`Remove ${item.file.name}`} onClick={() => change(items.filter((it) => it !== item))}>
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={`Remove ${item.file.name}`}
+              onClick={() => change(items.filter((it) => it !== item))}
+            >
               <X className="size-4" />
             </button>
           </li>
         ))}
       </ol>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-5">
         <FilePicker className="btn-quiet cursor-pointer" onFiles={addFiles}>
           <Plus className="size-4" />
           Add more PDFs

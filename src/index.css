@@ -1,16 +1,27 @@
 @import 'tailwindcss';
 
+/* Only the Latin letters: one small file, loaded early by scripts/prerender.mjs. */
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   color-scheme: light;
-  --page: #fafafa;
+  --page: #ffffff;
+  --band: #eef3ff;
   --surface: #ffffff;
-  --line: #e2e3e7;
-  --ink: #17181c;
-  --muted: #5c5f69;
-  --accent: #2563eb;
-  --accent-soft: #eff4ff;
+  --well: #f5f7fb;
+  --line: #dfe4ee;
+  --ink: #111a2e;
+  --muted: #55607a;
+  --accent: #1d4ed8;
+  --accent-soft: #eef3ff;
+  --shadow: 17 26 46;
   --on-accent: #ffffff;
   --warn: #8a4b08;
   --warn-soft: #fef3e0;
@@ -18,23 +29,29 @@
 
 .dark {
   color-scheme: dark;
-  --page: #101114;
-  --surface: #18191d;
-  --line: #2e3037;
-  --ink: #f0f0f2;
-  --muted: #a4a7b1;
-  --accent: #7aa5ff;
-  --accent-soft: #1b2437;
+  --page: #0d1220;
+  --band: #121a2e;
+  --surface: #161e31;
+  --well: #101728;
+  --line: #2a3550;
+  --ink: #eef1f8;
+  --muted: #a3adc4;
+  --accent: #85abff;
+  --accent-soft: #1d2a4a;
+  --shadow: 0 0 0;
   --on-accent: #0c1324;
   --warn: #f5c683;
   --warn-soft: #33260f;
 }
 
 @theme inline {
-  /* The fonts of the device: nothing to download, nothing that jumps. */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --color-page: var(--page);
   --color-surface: var(--surface);
+  --color-band: var(--band);
+  --color-well: var(--well);
+  --shadow-card: 0 1px 2px rgb(var(--shadow) / 0.05), 0 16px 40px -16px rgb(var(--shadow) / 0.18);
+  --shadow-paper: 0 1px 3px rgb(var(--shadow) / 0.12), 0 6px 16px -6px rgb(var(--shadow) / 0.16);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -56,10 +73,10 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-60;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-accent px-6 text-[0.95rem] font-semibold text-on-accent transition hover:brightness-110 active:translate-y-px disabled:cursor-default disabled:opacity-60;
   }
   .btn-secondary {
-    @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 font-medium hover:border-accent;
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-4 font-semibold transition-colors hover:border-accent hover:text-accent;
   }
   .btn-quiet {
     @apply inline-flex min-h-9 items-center gap-2 rounded-lg text-sm font-medium text-accent hover:underline;
@@ -71,16 +88,19 @@
     @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-accent-soft hover:text-ink disabled:cursor-default disabled:opacity-35;
   }
   .choice {
-    @apply flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-line px-3 text-sm has-checked:border-accent has-checked:bg-accent-soft;
+    @apply flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 text-sm transition-colors hover:border-accent has-checked:border-accent has-checked:bg-accent-soft;
   }
   .chip {
-    @apply inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium hover:border-accent aria-[current]:border-accent aria-[current]:bg-accent-soft;
+    @apply inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface pl-2 pr-4 text-sm font-semibold transition-colors hover:border-accent aria-[current]:border-accent aria-[current]:bg-accent aria-[current]:text-on-accent;
+  }
+  .tab {
+    @apply inline-flex min-h-11 items-center rounded-xl px-2.5 text-muted sm:px-4 transition-colors hover:text-ink aria-[current]:bg-accent-soft aria-[current]:text-accent;
   }
   .nav-link {
-    @apply py-1 text-muted hover:text-ink aria-[current]:font-semibold aria-[current]:text-ink;
+    @apply py-1 text-muted transition-colors hover:text-ink;
   }
   .heading {
-    @apply text-xl font-semibold tracking-tight;
+    @apply text-2xl font-bold tracking-tight text-balance;
   }
 }
 

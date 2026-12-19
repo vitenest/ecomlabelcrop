@@ -23,7 +23,7 @@ const UPDATED = '2026-12-19';
 
 const PRIVATE = {
   q: 'Are my PDFs or customer addresses uploaded?',
-  a: 'No. The PDF is opened, cropped and saved by your own browser. It is never sent to EcomLabel Crop or to any other server.',
+  a: 'No. The PDF is opened, cropped and saved by your own browser. All the work happens on your own device, so no server receives or stores your files.',
 };
 const FREE = {
   q: 'Is it free? Is there a daily limit?',

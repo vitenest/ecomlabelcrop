@@ -14,6 +14,14 @@ template = template.replace(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.
   return `<style>${fs.readFileSync(path.join(dist, file), 'utf8').trim()}</style>`;
 });
 
+// The font is only named in the stylesheet. This lets the browser fetch it at once.
+const font = fs.readdirSync(path.join(dist, 'assets')).find((file) => file.endsWith('.woff2'));
+if (!font) throw new Error('The font is missing');
+template = template.replace(
+  '<style>',
+  `<link rel="preload" href="/assets/${font}" as="font" type="font/woff2" crossorigin>\n    <style>`,
+);
+
 for (const mark of ['<!--head-->', '<!--app-->', '<style>']) {
   if (!template.includes(mark)) throw new Error(`index.html has no ${mark}`);
 }
