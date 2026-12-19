@@ -90,7 +90,7 @@ export function DownloadSheet({ job, onClose }: { job: DownloadJob; onClose: () 
         )}
 
         {/* Well away from the buttons, so nobody opens an ad by mistake. */}
-        <AdSpace place="popup" className="mt-7 border-t border-line pt-4" />
+        <AdSpace place="download-popup" className="mt-7 border-t border-line pt-4" />
       </div>
     </dialog>
   );

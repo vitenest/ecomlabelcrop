@@ -106,7 +106,7 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
           )}
 
           {/* Ads on all sides of the tool: these two, and the rails beside the page. */}
-          <AdSpace place="top" className="pt-5 [&>p]:text-ink" />
+          <AdSpace place="above-tool" className="pt-5 [&>p]:text-ink" />
           <div className={open ? 'mt-6 rounded-xl border border-line bg-surface p-4 sm:p-6' : 'mt-5'}>{children}</div>
           <AdSpace place="below-tool" className="pt-8 [&>p]:text-ink" />
         </div>
@@ -131,7 +131,7 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
             </div>
           </section>
         )}
-        <AdSpace place="in-content" className="pb-14" />
+        <AdSpace place="after-steps" className="pb-14" />
       </div>
 
       {page.tool === 'crop' && (
@@ -159,12 +159,12 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
       )}
 
       <div className="wrap">
-        <AdSpace place="questions" className="pt-14" />
+        <AdSpace place="before-questions" className="pt-14" />
         <div className="grid gap-x-16 gap-y-12 py-14 lg:grid-cols-2 lg:py-20">
           <Texts page={page} />
           {page.faqs.length > 0 && <Questions page={page} />}
         </div>
-        <AdSpace place="footer" className="pb-14" />
+        <AdSpace place="page-end" className="pb-14" />
       </div>
     </>
   );
@@ -306,7 +306,7 @@ export function App({ path: firstPath }: { path: string }) {
       </header>
 
       <div className="relative" data-rails={hasRails || undefined}>
-        {hasRails && <AdRail side="left" />}
+        {hasRails && <AdRail side="left-side" />}
         <main>
           {isTool ? (
             <ToolPage page={page} navigate={navigate} open={open}>
@@ -346,7 +346,7 @@ export function App({ path: firstPath }: { path: string }) {
             </div>
           )}
         </main>
-        {hasRails && <AdRail side="right" />}
+        {hasRails && <AdRail side="right-side" />}
       </div>
 
       <Footer navigate={navigate} />
