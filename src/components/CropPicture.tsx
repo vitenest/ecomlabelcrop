@@ -21,7 +21,7 @@ export function CropPicture({ className }: { className?: string }) {
       {/* A4 page: label on top, invoice below */}
       <g>
         <rect x="8" y="14" width="150" height="212" rx="5" className="fill-surface stroke-line" strokeWidth="1.500" />
-        <rect x="42" y="26" width="82" height="92" rx="2" className="fill-accent-soft" />
+        <rect x="42" y="26" width="82" height="92" rx="2" className="fill-well" />
         <Barcode x={50} y={35} scale={0.84} height={18} />
         <rect x="50" y="62" width="44" height="4" rx="2" className={text} />
         <rect x="50" y="71" width="62" height="4" rx="2" className={text} />
@@ -36,8 +36,8 @@ export function CropPicture({ className }: { className?: string }) {
         ))}
         {/* crop corners */}
         <g fill="none" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-          <path className="stroke-accent" d="M37 33V21h12M117 21h12v12M49 123H37v-12" />
-          <path className="stroke-amber-400" d="M129 111v12h-12" />
+          <path className="stroke-ink" d="M37 33V21h12M117 21h12v12M49 123H37v-12" />
+          <path className="stroke-accent" d="M129 111v12h-12" />
         </g>
       </g>
 

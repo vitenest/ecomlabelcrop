@@ -1,20 +1,12 @@
-export type MarketplaceId =
-  | 'amazon'
-  | 'flipkart'
-  | 'meesho'
-  | 'myntra'
-  | 'ajio'
-  | 'jiomart'
-  | 'snapdeal'
-  | 'glowroad';
+export type MarketplaceId = 'amazon' | 'flipkart' | 'meesho' | 'myntra' | 'ajio' | 'jiomart' | 'snapdeal' | 'glowroad';
 
 export type PlatformId = 'auto' | MarketplaceId | 'custom';
 export type PresetId = 'thermal-4x6' | 'a4-4up' | 'a4-2up';
 
 export const PRESETS: { id: PresetId; label: string; hint: string; perSheet: number }[] = [
-  { id: 'thermal-4x6', label: '4×6 thermal', hint: '1 label per page', perSheet: 1 },
-  { id: 'a4-4up', label: 'A4, 4 labels', hint: '2 × 2 sheet', perSheet: 4 },
-  { id: 'a4-2up', label: 'A4, 2 labels', hint: '2 per sheet', perSheet: 2 },
+  { id: 'thermal-4x6', label: '4×6', hint: '1 label per page', perSheet: 1 },
+  { id: 'a4-4up', label: '4 on A4', hint: '2 × 2 sheet', perSheet: 4 },
+  { id: 'a4-2up', label: '2 on A4', hint: '2 per sheet', perSheet: 2 },
 ];
 
 export const PLATFORM_LABELS: Record<PlatformId, string> = {

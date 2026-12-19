@@ -46,7 +46,7 @@ const readMarketplace = (input?: Record<string, unknown>) =>
 /** Registers the tools and returns a function that removes them again. */
 export function registerTools(
   controls: { current: CropControls | null },
-  navigate: (slug: string) => void
+  navigate: (slug: string) => void,
 ): (() => void) | undefined {
   const context =
     (document as { modelContext?: ModelContext }).modelContext ??

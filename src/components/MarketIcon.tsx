@@ -6,7 +6,7 @@ const line = { fill: 'none', strokeWidth: 2.2, strokeLinecap: 'round', strokeLin
 /** Own drawings in the colours sellers know, not the logos of the marketplaces. */
 const ICONS: Record<PlatformId, { tile: string; mark: ReactNode }> = {
   auto: {
-    tile: '#1d4ed8',
+    tile: '#171717',
     mark: (
       <>
         <path
@@ -14,7 +14,7 @@ const ICONS: Record<PlatformId, { tile: string; mark: ReactNode }> = {
           d="M11 5.5c.6 3.600 1.900 4.900 5.500 5.500-3.600.6-4.900 1.900-5.500 5.500-.6-3.600-1.900-4.900-5.500-5.500 3.600-.6 4.900-1.900 5.500-5.500z"
         />
         <path
-          fill="#ffc233"
+          fill="#ff5a2e"
           d="M17 14c.3 1.700.9 2.300 2.500 2.600-1.600.3-2.200.9-2.500 2.600-.3-1.700-.9-2.300-2.500-2.600 1.600-.3 2.200-.9 2.500-2.600z"
         />
       </>

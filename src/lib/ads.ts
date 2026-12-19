@@ -1,20 +1,34 @@
 /**
- * Ads from the ViteNest ad manager. The website key is public: it is made in the ViteNest admin panel
- * and only works on this website's own domain. Without a key the site shows no ad spaces.
+ * Ads are managed in the admin panel of ViteNest, the parent company: code, images or videos. The site key is
+ * pasted in this website's own admin page. Without a key the live site has no ad places, and the development
+ * server shows grey boxes where they would be.
  */
-const SITE_KEY = import.meta.env.VITE_VITENEST_SITE_KEY?.trim() ?? '';
-const ORIGIN = import.meta.env.VITE_VITENEST_ORIGIN?.trim() || 'https://vitenest.com';
+import slots from './ad-slots.json';
+import { settings } from './settings';
 
-export const adsEnabled = SITE_KEY !== '';
+/** Functions, because the server writes the pages again when the settings change. */
+export const adsPreview = () => import.meta.env.DEV && !settings.vitenestKey;
+export const adsEnabled = () => settings.vitenestKey !== '' || adsPreview();
+
+export interface AdUnit {
+  /** The slot key in the ViteNest admin panel. */
+  slot: string;
+  width: number;
+  height: number;
+}
+
+/** Phones and larger screens have their own slots, so each gets an ad that was made for its size. */
+export const AD_PLACES = slots.places;
+export const AD_RAILS = slots.rails;
 
 /** Waits until the page has loaded, so ads never slow down the tool. */
 export function loadAds() {
-  if (!adsEnabled || document.querySelector('script[data-site]')) return;
+  if (!settings.vitenestKey || document.querySelector('script[data-site]')) return;
   const insert = () => {
     const script = document.createElement('script');
     script.async = true;
-    script.src = `${ORIGIN}/embed.js`;
-    script.dataset.site = SITE_KEY;
+    script.src = `${settings.vitenestOrigin}/embed.js`;
+    script.dataset.site = settings.vitenestKey;
     document.body.append(script);
   };
   if (document.readyState === 'complete') insert();

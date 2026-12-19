@@ -6,15 +6,19 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-# The website key from the ViteNest admin panel. Without it, no ads are shown.
-ARG VITE_VITENEST_SITE_KEY=""
-ENV VITE_VITENEST_SITE_KEY=$VITE_VITENEST_SITE_KEY
 RUN npm run build
 
-# Stage 2: serve them with nginx
-FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
+# Stage 2: a small server for the pages and the admin page. It needs no packages.
+FROM node:22-alpine
+WORKDIR /app
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/server ./server
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/dist-ssr ./dist-ssr
+COPY --from=builder /app/src/lib/ad-slots.json ./src/lib/
 
+# Set ADMIN_PASSWORD on the host, and connect permanent storage to /data.
+ENV NODE_ENV=production PORT=80 DATA_DIR=/data
+VOLUME /data
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["node", "server/index.js"]

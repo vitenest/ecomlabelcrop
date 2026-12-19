@@ -6,30 +6,31 @@ Crops marketplace shipping label PDFs for 4×6 thermal and A4 printing, in the b
 npm install
 npm run dev      # work on the site
 npm run build    # writes every page as finished HTML into dist
-npm test         # checks the label detection and the built site, so build first
+npm start        # runs the built site, like the live server
+npm test         # checks the label detection, the built site and the admin page, so build first
 ```
 
-## Ads
+## Admin page: ads and Tag Manager
 
-Ads come from the ad manager of ViteNest (https://vitenest.com/admin).
+`/admin` is where you paste the codes. Nothing is fixed in the website's code, and a change is live at once.
 
-1. **Connect site** with the domain `ecomlabelcrop.com`.
-2. **Add slot** for each row below. Choose the placement where you put the tag yourself ("manual"). The slot key is made
-   from the name, so use exactly these names.
-3. Give the site key to the build as `VITE_VITENEST_SITE_KEY` (a Docker build argument, or `.env.local` on your computer),
-   and build again.
+- **ViteNest code:** ViteNest (https://vitenest.com) is the parent company. Its admin panel holds the ads of all its
+  websites: ad code from any network, images or videos. Connect `ecomlabelcrop.com` there and paste the code it gives you.
+- **Google Tag Manager:** paste the code or the `GTM-` ID. For page views after the first one, use the "History Change"
+  trigger, because moving between pages does not reload the site.
 
-| Slot name | Size | Where |
-| --- | --- | --- |
-| `below-tool` | 728 × 90 | Under the cropper, tablet and desktop |
-| `below-tool-mobile` | 320 × 100 | Under the cropper, phones |
-| `in-content` | 300 × 250 | In the text, all devices |
-| `sidebar` | 300 × 600 | Beside the text, desktop |
-| `footer` | 728 × 90 | End of the page, tablet and desktop |
-| `footer-mobile` | 320 × 100 | End of the page, phones |
+The page lists every ad place with the slot name and size to create in ViteNest, and shows which ones exist and have an ad.
+The list itself is in `src/lib/ad-slots.json`. A place without a running ad closes itself. Phone slots are used below 768 px.
+`npm run dev` without a ViteNest key shows grey boxes in the ad places.
 
-Without a key there are no ad spaces. A slot without a running ad closes itself. After this, ads are changed only in the
-admin panel, without a new build. The key is public and works only on this domain.
+## Going live
+
+The Docker image listens on port 80. Set these on the host:
+
+1. `ADMIN_PASSWORD`, at least 10 characters. Without it the admin page is off.
+2. Permanent storage at `/data`. Without it the saved codes are lost with each new version.
+
+On your own computer, put `ADMIN_PASSWORD` in `.env.local`. The codes are then saved in the `data` folder.
 
 ## Search engines and AI assistants
 
@@ -37,7 +38,8 @@ admin panel, without a new build. The key is public and works only on this domai
   also appears in the menus, `sitemap.xml` and `llms.txt`. Change `updated` when you change a text.
 - `src/lib/seo.ts` makes the search data, sitemap, robots.txt and llms.txt.
 - `src/lib/webmcp.ts` lets AI assistants in the browser use the cropper (WebMCP, still a trial in Chrome).
-- `scripts/prerender.mjs` writes the pages at build time. `nginx.conf` serves them, with a real 404 for unknown addresses.
+- `scripts/prerender.mjs` writes the pages at build time. `server/site.js` serves them, with a real 404 for unknown
+  addresses.
 
 ## How labels are found
 

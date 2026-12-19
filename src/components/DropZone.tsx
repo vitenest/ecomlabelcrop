@@ -1,5 +1,6 @@
 import { useState, type DragEvent, type ReactNode } from 'react';
-import { FileUp, Loader2, UploadCloud } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { CropPicture } from './CropPicture';
 
 interface PickerProps {
   className: string;
@@ -12,7 +13,7 @@ interface PickerProps {
 export function FilePicker({ className, children, disabled, onFiles }: PickerProps) {
   return (
     <label
-      className={`${className} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}
+      className={`${className} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink`}
     >
       <input
         type="file"
@@ -38,7 +39,7 @@ export function DropArea({ children, onFiles }: { children: ReactNode; onFiles: 
   };
   return (
     <div
-      className={`rounded-3xl border bg-surface shadow-card transition-colors ${over ? 'border-accent ring-4 ring-accent/20' : 'border-line'}`}
+      className={`rounded-2xl transition-shadow ${over ? 'ring-2 ring-accent ring-offset-4 ring-offset-surface' : ''}`}
       onDragOver={(event) => {
         event.preventDefault();
         setOver(true);
@@ -55,36 +56,32 @@ export function DropArea({ children, onFiles }: { children: ReactNode; onFiles: 
   );
 }
 
-export function EmptyState({
-  title,
-  hint,
-  busy,
-  onFiles,
-}: {
+interface EmptyStateProps {
   title: string;
-  hint: string;
+  picture?: boolean;
   busy?: string;
   onFiles: (files: File[]) => void;
-}) {
+}
+
+export function EmptyState({ title, picture, busy, onFiles }: EmptyStateProps) {
   return (
     <FilePicker
       onFiles={onFiles}
       disabled={Boolean(busy)}
-      className="group flex min-h-80 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-accent/35 px-6 py-12 text-center transition-colors hover:border-accent hover:bg-accent-soft"
+      className="flex min-h-72 cursor-pointer flex-col items-center justify-center rounded-2xl bg-well px-6 py-10 text-center"
     >
-      <span className="flex size-16 items-center justify-center rounded-2xl bg-accent-soft text-accent transition-transform group-hover:-translate-y-1">
-        {busy ? <Loader2 className="size-8 animate-spin" /> : <UploadCloud className="size-8" strokeWidth={1.75} />}
+      {picture && <CropPicture className="mb-6 w-56" />}
+      <span className="btn-primary">
+        {busy ? (
+          <>
+            <Loader2 className="size-5 animate-spin" />
+            <span role="status">{busy}</span>
+          </>
+        ) : (
+          'Choose PDF files'
+        )}
       </span>
-      <span className="mt-5 text-xl font-bold tracking-tight" role="status">
-        {busy || title}
-      </span>
-      <span className="mt-1.5 text-muted">{hint}</span>
-      {!busy && (
-        <span className="btn-primary mt-7">
-          <FileUp className="size-5" />
-          Choose PDF files
-        </span>
-      )}
+      <span className="mt-3 text-sm text-muted">{title}</span>
     </FilePicker>
   );
 }

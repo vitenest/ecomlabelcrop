@@ -50,7 +50,10 @@ export function invoiceTitleTop(pieces: TextPiece[]): number | null {
     else lines.push({ top: piece.top, height: piece.height, pieces: [piece] });
   }
   for (const line of lines) {
-    const text = line.pieces.sort((a, b) => a.x - b.x).map((p) => p.text).join(' ');
+    const text = line.pieces
+      .sort((a, b) => a.x - b.x)
+      .map((p) => p.text)
+      .join(' ');
     if (INVOICE_TITLE.test(text)) return line.top;
   }
   return null;
@@ -115,12 +118,7 @@ export function inkBounds(ink: InkMap, fromRow: number, toRow: number): Box | nu
 /**
  * @param isSheet true for A4 or Letter pages, false for pages that are already label-sized
  */
-export function detectLabel(
-  ink: InkMap,
-  pieces: TextPiece[],
-  isSheet: boolean,
-  removeInvoice: boolean
-): Detection {
+export function detectLabel(ink: InkMap, pieces: TextPiece[], isSheet: boolean, removeInvoice: boolean): Detection {
   const all = inkBounds(ink, 0, ink.height);
   if (!all) return { kind: 'blank' };
   if (!removeInvoice) return { kind: 'label', box: all };

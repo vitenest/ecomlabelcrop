@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Download, Loader2, Plus, RotateCw, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Download, Plus, RotateCw, X } from 'lucide-react';
+import { AdSpace } from './AdSpace';
+import { DownloadSheet, type DownloadJob } from './DownloadSheet';
 import { DropArea, EmptyState, FilePicker, isPdf } from './DropZone';
 import type { MergeItem, Rotation } from '../lib/pdf';
 
 export function Merger() {
   const [items, setItems] = useState<MergeItem[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [job, setJob] = useState<DownloadJob | null>(null);
   const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
 
   function change(next: MergeItem[]) {
     setItems(next);
     setError('');
-    setSaved(false);
   }
 
   function addFiles(chosen: File[]) {
@@ -31,21 +31,16 @@ export function Merger() {
     change(next);
   }
 
-  async function download() {
-    setBusy(true);
-    setError('');
-    try {
-      const { mergePdfs, savePdf } = await import('../lib/pdf');
-      savePdf(await mergePdfs(items), 'merged-labels.pdf');
-      setSaved(true);
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : 'The PDFs could not be merged.');
-    }
-    setBusy(false);
+  function openSheet() {
+    setJob({
+      what: items.length === 1 ? '1 file' : `${items.length} files`,
+      fileName: 'merged-labels.pdf',
+      build: async () => (await import('../lib/pdf')).mergePdfs(items),
+    });
   }
 
   const problem = error && (
-    <p role="alert" className="m-5 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
+    <p role="alert" className="mb-4 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
       {error}
     </p>
   );
@@ -53,14 +48,8 @@ export function Merger() {
   if (!items.length) {
     return (
       <DropArea onFiles={addFiles}>
-        <div className="p-3 sm:p-4">
-          <EmptyState
-            title="Drop the PDFs to merge here"
-            hint="Two or more files. They stay on your device."
-            onFiles={addFiles}
-          />
-        </div>
         {problem}
+        <EmptyState title="or drop two or more files here" onFiles={addFiles} />
       </DropArea>
     );
   }
@@ -68,9 +57,9 @@ export function Merger() {
   return (
     <DropArea onFiles={addFiles}>
       {problem}
-      <ol className="divide-y divide-line">
+      <ol className="divide-y divide-line border-y border-line">
         {items.map((item, i) => (
-          <li key={item.id} className="flex items-center gap-1 px-5 py-3 text-sm">
+          <li key={item.id} className="flex items-center gap-1 py-2 text-sm">
             <span className="w-6 text-muted tabular-nums">{i + 1}</span>
             <span className="min-w-0 flex-1 truncate font-medium" title={item.file.name}>
               {item.file.name}
@@ -113,19 +102,19 @@ export function Merger() {
           </li>
         ))}
       </ol>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line p-5">
-        <FilePicker className="btn-quiet cursor-pointer" onFiles={addFiles}>
-          <Plus className="size-4" />
-          Add more PDFs
-        </FilePicker>
-        <span role="status" className="text-sm text-muted">
-          {saved && 'Saved.'}
-        </span>
-        <button type="button" className="btn-primary" disabled={busy} onClick={() => void download()}>
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
-          {busy ? 'Merging…' : 'Download merged PDF'}
+      <FilePicker className="btn-quiet mt-2" onFiles={addFiles}>
+        <Plus className="size-4" />
+        Add more PDFs
+      </FilePicker>
+      <div className="mx-auto mt-4 max-w-sm">
+        <AdSpace place="above-download" />
+        <button type="button" className="btn-primary mt-6 w-full" onClick={openSheet}>
+          <Download className="size-5" />
+          Download merged PDF
         </button>
+        <AdSpace place="below-download" className="mt-8" />
       </div>
+      {job && <DownloadSheet job={job} onClose={() => setJob(null)} />}
     </DropArea>
   );
 }

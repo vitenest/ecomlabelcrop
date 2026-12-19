@@ -69,7 +69,7 @@ async function scanPage(page: pdfjs.PDFPageProxy): Promise<{ scan: PageScan; tex
   const ink: InkMap = inkFromPixels(
     context.getImageData(0, 0, canvas.width, canvas.height).data,
     canvas.width,
-    canvas.height
+    canvas.height,
   );
   canvas.width = 0; // frees the memory at once; long PDFs need it
 
@@ -92,10 +92,7 @@ async function scanPage(page: pdfjs.PDFPageProxy): Promise<{ scan: PageScan; tex
   };
 }
 
-export async function openLabelFile(
-  file: File,
-  onPage?: (done: number, total: number) => void
-): Promise<LabelFile> {
+export async function openLabelFile(file: File, onPage?: (done: number, total: number) => void): Promise<LabelFile> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   // pdf.js hands its copy to the worker, which empties it here.
   const doc = await pdfjs.getDocument({ data: bytes.slice(), worker }).promise;
@@ -124,7 +121,7 @@ export function listLabels(files: LabelFile[], options: CropOptions): LabelRef[]
     file.pages.flatMap((_, i) => {
       const crop = cropFor(file, i + 1, options);
       return crop.kind === 'label' ? [{ file, page: i + 1, box: crop.box }] : [];
-    })
+    }),
   );
 }
 
@@ -194,7 +191,7 @@ async function cutOut(out: PDFDocument, labels: LabelRef[]): Promise<Piece[]> {
       // All pages of a file together, so shared fonts and logos are stored once.
       const embedded = await out.embedPages(sourcePages, boxes);
       embedded.forEach((content, i) =>
-        pieces.push({ content, width: content.width, height: content.height, turn: turns[i] })
+        pieces.push({ content, width: content.width, height: content.height, turn: turns[i] }),
       );
     } catch {
       for (const label of own) pieces.push(await pictureOf(out, label));
@@ -211,7 +208,7 @@ function place(sheet: PDFPage, piece: Piece, cell: Box, options: CropOptions) {
     const sideways = turn % 180 !== 0;
     return Math.min(
       availableW / (sideways ? piece.height : piece.width),
-      availableH / (sideways ? piece.width : piece.height)
+      availableH / (sideways ? piece.width : piece.height),
     );
   };
   // Wide labels are turned when that prints them clearly larger.
@@ -234,7 +231,8 @@ function place(sheet: PDFPage, piece: Piece, cell: Box, options: CropOptions) {
     height,
     rotate: degrees(angle),
   };
-  if ('embedder' in piece.content && 'scaleToFit' in piece.content) sheet.drawImage(piece.content as PDFImage, position);
+  if ('embedder' in piece.content && 'scaleToFit' in piece.content)
+    sheet.drawImage(piece.content as PDFImage, position);
   else sheet.drawPage(piece.content as PDFEmbeddedPage, position);
 }
 
@@ -268,7 +266,7 @@ export async function buildLabelPdf(labels: LabelRef[], options: CropOptions): P
         sheet,
         piece,
         { ...cell, x: (i % columns) * cell.width, y: height - (Math.floor(i / columns) + 1) * cell.height },
-        options
+        options,
       );
     });
   }
@@ -280,7 +278,7 @@ export function drawPage(
   doc: pdfjs.PDFDocumentProxy,
   pageNumber: number,
   canvas: HTMLCanvasElement,
-  cssWidth: number
+  cssWidth: number,
 ): { done: Promise<void>; cancel: () => void } {
   let task: pdfjs.RenderTask | undefined;
   let cancelled = false;
@@ -310,12 +308,7 @@ export function drawPage(
 }
 
 /** Draws the first page of a finished PDF, unless a newer one is wanted by then. */
-export async function drawPdf(
-  bytes: Uint8Array,
-  canvas: HTMLCanvasElement,
-  cssWidth: number,
-  signal: AbortSignal
-) {
+export async function drawPdf(bytes: Uint8Array, canvas: HTMLCanvasElement, cssWidth: number, signal: AbortSignal) {
   const doc = await pdfjs.getDocument({ data: bytes, worker }).promise;
   try {
     const drawing = drawPage(doc, 1, canvas, cssWidth);
@@ -345,7 +338,7 @@ export async function mergePdfs(items: MergeItem[]): Promise<Uint8Array> {
       throw new Error(
         locked
           ? `${item.file.name} is protected and cannot be merged. Save an unprotected copy first.`
-          : `${item.file.name} could not be read. It may be damaged or not a PDF.`
+          : `${item.file.name} could not be read. It may be damaged or not a PDF.`,
       );
     }
     for (const page of await merged.copyPages(source, source.getPageIndices())) {

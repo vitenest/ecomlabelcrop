@@ -104,7 +104,7 @@ export function updateHead(page: Page) {
 
 export function sitemap(): string {
   const urls = PAGES.map(
-    (page) => `  <url>\n    <loc>${urlOf(page)}</loc>\n    <lastmod>${page.updated}</lastmod>\n  </url>`
+    (page) => `  <url>\n    <loc>${urlOf(page)}</loc>\n    <lastmod>${page.updated}</lastmod>\n  </url>`,
   );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
@@ -119,7 +119,7 @@ export function llms(): string {
   const [home] = PAGES;
   return `# ${NAME}
 
-> Free browser tool that crops marketplace shipping label PDFs for 4×6 inch thermal printers and A4 paper, and removes the tax invoice. Files are never uploaded. Made by ViteNest.
+> Free browser tool that crops marketplace shipping label PDFs for 4×6 inch thermal printers and A4 paper, and removes the tax invoice. Files are never uploaded. A product of ViteNest.
 
 ## How it works
 
@@ -133,7 +133,9 @@ ${cropPages.map(link).join('\n')}
 
 ## More
 
-${PAGES.filter((page) => page.tool !== 'crop').map(link).join('\n')}
+${PAGES.filter((page) => page.tool !== 'crop')
+  .map(link)
+  .join('\n')}
 
 ## Questions
 

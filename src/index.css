@@ -10,53 +10,42 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Black on white like a printed label, and the orange-red of a shipping sticker for actions. */
 :root {
   color-scheme: light;
-  --page: #ffffff;
-  --band: #eef3ff;
   --surface: #ffffff;
-  --well: #f5f7fb;
-  --line: #dfe4ee;
-  --ink: #111a2e;
-  --muted: #55607a;
-  --accent: #1d4ed8;
-  --accent-soft: #eef3ff;
-  --shadow: 17 26 46;
+  --well: #f5f5f5;
+  --line: #e6e6e6;
+  --ink: #171717;
+  --muted: #636363;
+  --accent: #d63c14;
   --on-accent: #ffffff;
   --warn: #8a4b08;
-  --warn-soft: #fef3e0;
+  --warn-soft: #fdf3e1;
 }
 
 .dark {
   color-scheme: dark;
-  --page: #0d1220;
-  --band: #121a2e;
-  --surface: #161e31;
-  --well: #101728;
-  --line: #2a3550;
-  --ink: #eef1f8;
-  --muted: #a3adc4;
-  --accent: #85abff;
-  --accent-soft: #1d2a4a;
-  --shadow: 0 0 0;
-  --on-accent: #0c1324;
+  --surface: #141414;
+  --well: #1f1f1f;
+  --line: #333333;
+  --ink: #f2f2f2;
+  --muted: #a8a8a8;
+  --accent: #ff7350;
+  --on-accent: #1c0a04;
   --warn: #f5c683;
   --warn-soft: #33260f;
 }
 
 @theme inline {
   --font-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --color-page: var(--page);
+  --breakpoint-wide: 87.5rem;
   --color-surface: var(--surface);
-  --color-band: var(--band);
   --color-well: var(--well);
-  --shadow-card: 0 1px 2px rgb(var(--shadow) / 0.05), 0 16px 40px -16px rgb(var(--shadow) / 0.18);
-  --shadow-paper: 0 1px 3px rgb(var(--shadow) / 0.12), 0 6px 16px -6px rgb(var(--shadow) / 0.16);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
@@ -64,43 +53,56 @@
 
 @layer base {
   body {
-    @apply bg-page text-ink leading-relaxed antialiased;
+    @apply bg-surface text-ink leading-relaxed antialiased;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    @apply outline-2 outline-offset-2 outline-ink;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-accent px-6 text-[0.95rem] font-semibold text-on-accent transition hover:brightness-110 active:translate-y-px disabled:cursor-default disabled:opacity-60;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent px-6 font-semibold text-on-accent transition hover:brightness-95 active:translate-y-px disabled:cursor-default disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-4 font-semibold transition-colors hover:border-accent hover:text-accent;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line px-4 text-sm font-medium transition-colors hover:border-ink;
   }
   .btn-quiet {
-    @apply inline-flex min-h-9 items-center gap-2 rounded-lg text-sm font-medium text-accent hover:underline;
-  }
-  button.btn-quiet {
-    @apply cursor-pointer;
+    @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink;
   }
   .btn-icon {
-    @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-accent-soft hover:text-ink disabled:cursor-default disabled:opacity-35;
-  }
-  .choice {
-    @apply flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 text-sm transition-colors hover:border-accent has-checked:border-accent has-checked:bg-accent-soft;
+    @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-well hover:text-ink disabled:cursor-default disabled:opacity-30;
   }
   .chip {
-    @apply inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface pl-2 pr-4 text-sm font-semibold transition-colors hover:border-accent aria-[current]:border-accent aria-[current]:bg-accent aria-[current]:text-on-accent;
-  }
-  .tab {
-    @apply inline-flex min-h-11 items-center rounded-xl px-2.5 text-muted sm:px-4 transition-colors hover:text-ink aria-[current]:bg-accent-soft aria-[current]:text-accent;
+    @apply inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-muted transition-colors hover:text-ink aria-[current]:bg-well aria-[current]:text-ink;
   }
   .nav-link {
-    @apply py-1 text-muted transition-colors hover:text-ink;
+    @apply inline-flex min-h-9 items-center text-muted transition-colors hover:text-ink aria-[current]:text-ink;
+  }
+  .credit {
+    @apply font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-ink;
   }
   .heading {
-    @apply text-2xl font-bold tracking-tight text-balance;
+    @apply text-lg font-semibold tracking-tight text-balance;
+  }
+}
+
+/* The download sheet slides up on phones and stands in the middle on larger screens. */
+.sheet {
+  @apply mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-2xl bg-surface p-0 text-ink sm:my-auto sm:max-w-md sm:rounded-2xl;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheet-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(2.5rem);
+      opacity: 0;
+    }
   }
 }
 

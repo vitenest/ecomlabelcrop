@@ -43,7 +43,14 @@ export const PAGES: Page[] = [
     title: 'Shipping Label Crop Tool: Free 4x6 & A4 PDF Cropper',
     description:
       'Crop Flipkart, Meesho, Amazon and Myntra shipping labels for 4x6 thermal or A4 printing. Removes the tax invoice. Free, in bulk, private in your browser.',
-    keywords: ['shipping label crop', 'label cropper', '4x6 label crop', 'ecommerce label crop', 'invoice remover', 'thermal label pdf'],
+    keywords: [
+      'shipping label crop',
+      'label cropper',
+      '4x6 label crop',
+      'ecommerce label crop',
+      'invoice remover',
+      'thermal label pdf',
+    ],
     h1: 'Crop shipping labels for 4×6 or A4',
     intro: 'Add your label PDFs. The invoice is removed and every label is ready to print.',
     sections: [
@@ -94,7 +101,13 @@ export const PAGES: Page[] = [
     title: 'Flipkart Label Crop: Free 4x6 Thermal & A4 PDF Tool',
     description:
       'Crop Flipkart shipping labels to 4x6 thermal or A4 size and remove the tax invoice. Bulk PDFs from Seller Hub, free and without upload.',
-    keywords: ['flipkart label crop', 'flipkart label cropper', 'flipkart label 4x6', 'flipkart invoice remove', 'ekart label crop'],
+    keywords: [
+      'flipkart label crop',
+      'flipkart label cropper',
+      'flipkart label 4x6',
+      'flipkart invoice remove',
+      'ekart label crop',
+    ],
     h1: 'Flipkart label crop',
     intro: 'Turn Flipkart Seller Hub PDFs into clean 4×6 or A4 labels, without the tax invoice.',
     sections: [
@@ -143,7 +156,13 @@ export const PAGES: Page[] = [
     title: 'Meesho Label Crop: Free Bulk 4x6 & A4 PDF Cropper',
     description:
       'Crop Meesho labels in bulk for 4x6 thermal printers or A4 sheets. Removes the tax invoice from Valmo, Delhivery and other courier labels. Free and private.',
-    keywords: ['meesho label crop', 'meesho label cropper', 'meesho label 4x6', 'valmo label crop', 'meesho bulk label'],
+    keywords: [
+      'meesho label crop',
+      'meesho label cropper',
+      'meesho label 4x6',
+      'valmo label crop',
+      'meesho bulk label',
+    ],
     h1: 'Meesho label crop',
     intro: 'Crop a whole day of Meesho orders at once, with the invoice removed.',
     sections: [
@@ -189,7 +208,13 @@ export const PAGES: Page[] = [
     title: 'Amazon Label Crop India: Free 4x6 & A4 PDF Cropper',
     description:
       'Crop Amazon India shipping labels for 4x6 thermal or A4 printing. Leaves out separate invoice pages from Easy Ship PDFs. Free and private.',
-    keywords: ['amazon label crop', 'amazon shipping label 4x6', 'amazon easy ship label', 'amazon invoice remove', 'atspl label'],
+    keywords: [
+      'amazon label crop',
+      'amazon shipping label 4x6',
+      'amazon easy ship label',
+      'amazon invoice remove',
+      'atspl label',
+    ],
     h1: 'Amazon India label crop',
     intro: 'Keep the shipping labels, leave out the invoice pages, and print on 4×6 or A4.',
     sections: [
@@ -246,7 +271,7 @@ export const PAGES: Page[] = [
         heading: 'How are Myntra partner labels cropped?',
         paragraphs: [
           'The label is cut out to its printed edges, without the tax invoice if there is one on the page.',
-          'Warehouses and couriers can use different layouts. If the blue frame in the preview misses a part, choose "Adjust crop" and drag the corners. The same area is then used for every page.',
+          'Warehouses and couriers can use different layouts. If the orange frame in the preview misses a part, choose "Adjust crop" and drag the corners. The same area is then used for every page.',
         ],
       },
     ],
@@ -254,7 +279,7 @@ export const PAGES: Page[] = [
       heading: 'How to crop Myntra labels',
       items: [
         'Download the shipping labels from the Myntra partner portal.',
-        'Add the PDF above and check the blue frame.',
+        'Add the PDF above and check the orange frame.',
         'Choose 4×6 thermal or A4, then download.',
       ],
     },
@@ -423,7 +448,13 @@ export const PAGES: Page[] = [
     title: 'Custom Label Crop: Shiprocket, Delhivery & Any PDF',
     description:
       'Draw the crop area yourself for Shiprocket, Delhivery, Blue Dart, DTDC or any other label PDF. Applied to all pages, for 4x6 or A4. Free.',
-    keywords: ['custom label crop', 'shiprocket label crop', 'delhivery label 4x6', 'blue dart label crop', 'crop pdf to 4x6'],
+    keywords: [
+      'custom label crop',
+      'shiprocket label crop',
+      'delhivery label 4x6',
+      'blue dart label crop',
+      'crop pdf to 4x6',
+    ],
     h1: 'Crop any label PDF',
     intro: 'Drag the frame around the label. Every page is cropped the same way.',
     sections: [
@@ -522,7 +553,13 @@ export const PAGES: Page[] = [
       {
         heading: 'Ads',
         paragraphs: [
-          'Ads keep the tool free. They are delivered by the ad manager of ViteNest, which counts views and clicks. Some ads can come from advertising networks, which may use cookies and receive your IP address under their own privacy rules. You can block cookies from other websites in your browser settings.',
+          'Ads keep the tool free. They are managed by ViteNest, the company behind this site, which counts views and clicks. Some ads can come from advertising networks, which may use cookies and receive your IP address under their own privacy rules. You can block cookies from other websites in your browser settings.',
+        ],
+      },
+      {
+        heading: 'Visitor statistics',
+        paragraphs: [
+          'This site can use Google Tag Manager to measure visits. The measuring tools it loads may use cookies and receive your IP address and the pages you open. They do not receive your PDFs.',
         ],
       },
     ],

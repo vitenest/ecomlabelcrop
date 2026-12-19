@@ -26,11 +26,12 @@ for (const mark of ['<!--head-->', '<!--app-->', '<style>']) {
   if (!template.includes(mark)) throw new Error(`index.html has no ${mark}`);
 }
 
-for (const { file, head, body } of render()) {
-  const html = template.replace('<!--head-->', () => head).replace('<!--app-->', () => body);
-  fs.writeFileSync(path.join(dist, file), html);
+// The server fills this in again when the settings in the admin page change.
+fs.writeFileSync(path.join(root, 'dist-ssr', 'template.html'), template);
+
+for (const { slug, html } of render(template)) {
+  fs.writeFileSync(path.join(dist, slug === '/' ? 'index.html' : `${slug.slice(1)}.html`), html);
 }
 for (const [file, text] of Object.entries(files())) fs.writeFileSync(path.join(dist, file), text);
 
-fs.rmSync(path.join(root, 'dist-ssr'), { recursive: true });
 console.log('Wrote all pages, sitemap.xml, robots.txt and llms.txt');

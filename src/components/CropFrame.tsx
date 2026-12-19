@@ -26,7 +26,7 @@ function resize(box: Box, corner: string, dx: number, dy: number): Box {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
-/** The blue frame over the page. With onChange it can be dragged and resized. */
+/** The frame over the page. With onChange it can be dragged and resized. */
 export function CropFrame({ box, onChange }: { box: Box; onChange?: (box: Box) => void }) {
   const drag = useRef<{ x: number; y: number; box: Box; corner?: string; width: number; height: number } | null>(null);
 
@@ -69,7 +69,7 @@ export function CropFrame({ box, onChange }: { box: Box; onChange?: (box: Box) =
     width: `${box.width * 100}%`,
     height: `${box.height * 100}%`,
   };
-  const look = 'absolute border-2 border-blue-600 bg-blue-600/10';
+  const look = 'absolute border-2 border-[#e2421a] bg-[#e2421a]/8';
   if (!onChange) return <div style={style} className={`${look} pointer-events-none`} />;
 
   return (
@@ -89,7 +89,7 @@ export function CropFrame({ box, onChange }: { box: Box; onChange?: (box: Box) =
         <span
           key={corner}
           data-corner={corner}
-          className={`absolute size-4 rounded-full border-2 border-blue-600 bg-white before:absolute before:-inset-3 ${place}`}
+          className={`absolute size-4 rounded-full border-2 border-[#e2421a] bg-white before:absolute before:-inset-3 ${place}`}
         />
       ))}
     </div>
