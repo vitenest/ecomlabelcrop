@@ -1,5 +1,4 @@
-export type PlatformId =
-  | 'auto'
+export type MarketplaceId =
   | 'amazon'
   | 'flipkart'
   | 'meesho'
@@ -7,107 +6,44 @@ export type PlatformId =
   | 'ajio'
   | 'jiomart'
   | 'snapdeal'
-  | 'glowroad'
-  | 'custom';
+  | 'glowroad';
 
+export type PlatformId = 'auto' | MarketplaceId | 'custom';
 export type PresetId = 'thermal-4x6' | 'a4-4up' | 'a4-2up';
 
-export interface NormalizedCrop {
-  /** 0..1 from left */
-  x: number;
-  /** 0..1 from top */
-  y: number;
-  /** 0..1 width */
-  width: number;
-  /** 0..1 height */
-  height: number;
-}
-
-export interface PlatformConfig {
-  id: PlatformId;
-  label: string;
-  /** Default label-only crop (top-left normalized) when Remove Invoice is ON */
-  labelOnlyCrop: NormalizedCrop;
-  /** Full-page or label+invoice crop when Remove Invoice is OFF */
-  withInvoiceCrop: NormalizedCrop;
-}
-
-export const PLATFORMS: PlatformConfig[] = [
-  {
-    id: 'auto',
-    label: 'Auto-Detect',
-    labelOnlyCrop: { x: 0.03, y: 0.02, width: 0.94, height: 0.48 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
-  {
-    id: 'amazon',
-    label: 'Amazon',
-    labelOnlyCrop: { x: 0.04, y: 0.03, width: 0.92, height: 0.48 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
-  {
-    id: 'flipkart',
-    label: 'Flipkart',
-    labelOnlyCrop: { x: 0.03, y: 0.02, width: 0.94, height: 0.47 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
-  {
-    id: 'meesho',
-    label: 'Meesho',
-    labelOnlyCrop: { x: 0.03, y: 0.02, width: 0.94, height: 0.46 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
-  {
-    id: 'myntra',
-    label: 'Myntra',
-    labelOnlyCrop: { x: 0.04, y: 0.03, width: 0.92, height: 0.48 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
-  {
-    id: 'ajio',
-    label: 'Ajio',
-    labelOnlyCrop: { x: 0.04, y: 0.03, width: 0.92, height: 0.48 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
-  {
-    id: 'jiomart',
-    label: 'JioMart',
-    labelOnlyCrop: { x: 0.04, y: 0.03, width: 0.92, height: 0.48 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
-  {
-    id: 'snapdeal',
-    label: 'Snapdeal',
-    labelOnlyCrop: { x: 0.04, y: 0.03, width: 0.92, height: 0.48 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
-  {
-    id: 'glowroad',
-    label: 'GlowRoad',
-    labelOnlyCrop: { x: 0.04, y: 0.03, width: 0.92, height: 0.47 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
-  {
-    id: 'custom',
-    label: 'Custom',
-    labelOnlyCrop: { x: 0.05, y: 0.05, width: 0.9, height: 0.45 },
-    withInvoiceCrop: { x: 0, y: 0, width: 1, height: 1 },
-  },
+export const PRESETS: { id: PresetId; label: string; hint: string; perSheet: number }[] = [
+  { id: 'thermal-4x6', label: '4×6 thermal', hint: '1 label per page', perSheet: 1 },
+  { id: 'a4-4up', label: 'A4, 4 labels', hint: '2 × 2 sheet', perSheet: 4 },
+  { id: 'a4-2up', label: 'A4, 2 labels', hint: '2 per sheet', perSheet: 2 },
 ];
 
-export function getPlatformLabel(id: PlatformId): string {
-  return PLATFORMS.find((p) => p.id === id)?.label ?? 'Auto-Detect';
-}
+export const PLATFORM_LABELS: Record<PlatformId, string> = {
+  auto: 'Auto-detect',
+  flipkart: 'Flipkart',
+  meesho: 'Meesho',
+  amazon: 'Amazon',
+  myntra: 'Myntra',
+  ajio: 'Ajio',
+  jiomart: 'JioMart',
+  snapdeal: 'Snapdeal',
+  glowroad: 'GlowRoad',
+  custom: 'Custom',
+};
 
-export function detectPlatformFromText(text: string): Exclude<PlatformId, 'auto' | 'custom'> {
-  const lower = text.toLowerCase();
-  if (lower.includes('flipkart') || lower.includes('ekart')) return 'flipkart';
-  if (lower.includes('meesho') || lower.includes('valmo')) return 'meesho';
-  if (lower.includes('amazon') || lower.includes('atspl')) return 'amazon';
-  if (lower.includes('myntra')) return 'myntra';
-  if (lower.includes('ajio') || lower.includes('reliance retail')) return 'ajio';
-  if (lower.includes('jiomart')) return 'jiomart';
-  if (lower.includes('snapdeal')) return 'snapdeal';
-  if (lower.includes('glowroad')) return 'glowroad';
-  return 'flipkart';
+export const PLATFORM_IDS = Object.keys(PLATFORM_LABELS) as PlatformId[];
+
+const SIGNS: [MarketplaceId, RegExp][] = [
+  ['flipkart', /flipkart|ekart/i],
+  ['meesho', /meesho|valmo/i],
+  ['myntra', /myntra/i],
+  ['jiomart', /jiomart/i],
+  ['ajio', /ajio|reliance retail/i],
+  ['snapdeal', /snapdeal/i],
+  ['glowroad', /glowroad/i],
+  ['amazon', /amazon|atspl/i],
+];
+
+/** Returns null when the text names no marketplace, for example in scanned PDFs. */
+export function detectPlatform(text: string): MarketplaceId | null {
+  return SIGNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
 }

@@ -1,35 +1,89 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  color-scheme: light;
+  --page: #fafafa;
+  --surface: #ffffff;
+  --line: #e2e3e7;
+  --ink: #17181c;
+  --muted: #5c5f69;
+  --accent: #2563eb;
+  --accent-soft: #eff4ff;
+  --on-accent: #ffffff;
+  --warn: #8a4b08;
+  --warn-soft: #fef3e0;
+}
+
+.dark {
+  color-scheme: dark;
+  --page: #101114;
+  --surface: #18191d;
+  --line: #2e3037;
+  --ink: #f0f0f2;
+  --muted: #a4a7b1;
+  --accent: #7aa5ff;
+  --accent-soft: #1b2437;
+  --on-accent: #0c1324;
+  --warn: #f5c683;
+  --warn-soft: #33260f;
+}
+
+@theme inline {
+  /* The fonts of the device: nothing to download, nothing that jumps. */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+}
+
 @layer base {
-  html {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  body {
+    @apply bg-page text-ink leading-relaxed antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 
-/* Subtle architectural grid background */
-.bg-grid-pattern {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-  background-size: 36px 36px;
+@layer components {
+  .btn-primary {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 font-medium hover:border-accent;
+  }
+  .btn-quiet {
+    @apply inline-flex min-h-9 items-center gap-2 rounded-lg text-sm font-medium text-accent hover:underline;
+  }
+  button.btn-quiet {
+    @apply cursor-pointer;
+  }
+  .btn-icon {
+    @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-accent-soft hover:text-ink disabled:cursor-default disabled:opacity-35;
+  }
+  .choice {
+    @apply flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-line px-3 text-sm has-checked:border-accent has-checked:bg-accent-soft;
+  }
+  .chip {
+    @apply inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium hover:border-accent aria-[current]:border-accent aria-[current]:bg-accent-soft;
+  }
+  .nav-link {
+    @apply py-1 text-muted hover:text-ink aria-[current]:font-semibold aria-[current]:text-ink;
+  }
+  .heading {
+    @apply text-xl font-semibold tracking-tight;
+  }
 }
 
-.dark .bg-grid-pattern {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-}
-
-/* Hide scrollbar for horizontal platform pills on mobile while keeping scrollability */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
 .no-scrollbar {
-  -ms-overflow-style: none;
   scrollbar-width: none;
 }

@@ -1,113 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EcomLabel Crop – Free E-commerce Label Cropper India (Flipkart, Meesho, Amazon)</title>
-    <meta
-      name="description"
-      content="Crop & resize PDF shipping labels for Flipkart, Meesho, Amazon, Myntra, Ajio & JioMart in seconds with EcomLabel Crop. Free bulk 4x6 thermal label cropper for Indian sellers."
-    />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="EcomLabel Crop" />
-    <meta property="og:title" content="EcomLabel Crop – Free E-commerce Label Cropper India" />
-    <meta
-      property="og:description"
-      content="Auto-crop Flipkart, Meesho, Amazon, Myntra, Ajio & JioMart PDF shipping labels for 4x6 thermal printers or A4 sheets in seconds. 100% private & free."
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="EcomLabel Crop – Free E-commerce Label Cropper India" />
-    <meta
-      name="twitter:description"
-      content="Auto-crop Flipkart, Meesho, Amazon, Myntra, Ajio & JioMart PDF shipping labels for 4x6 thermal printers or A4 sheets in seconds."
-    />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('ecomlabel-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" href="/favicon.ico" />
-    <meta name="webmcp" content="enabled" />
-    <link rel="canonical" href="https://vitenest.com/ecomlabelcrop/" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <script id="dynamic-schema" type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebApplication",
-            "name": "EcomLabel Crop",
-            "url": "https://vitenest.com/ecomlabelcrop/",
-            "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": "All",
-            "description": "Free client-side PDF shipping label cropper for Indian e-commerce sellers on Flipkart, Meesho, Amazon, Myntra, Ajio, JioMart, Snapdeal, and GlowRoad.",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "INR"
-            },
-            "publisher": {
-              "@type": "Organization",
-              "name": "ViteNest",
-              "url": "https://vitenest.com"
-            }
-          },
-          {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Is EcomLabel Crop free and safe for my customer data?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. EcomLabel Crop is 100% free and processes every PDF locally inside your browser. Zero files or customer addresses are uploaded to any server."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Which Indian e-commerce platforms are supported?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "It supports Flipkart, Meesho, Amazon India, Myntra, Ajio, JioMart, Snapdeal, GlowRoad, plus a Custom manual crop mode for any other courier or marketplace."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Can I crop bulk multi-page shipping label PDFs at once?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. You can drop multiple PDF files or multi-page bulk label PDFs, automatically remove the invoice half, and download a single ready-to-print 4x6 thermal or A4 sheet PDF."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What printer sizes are supported?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "You can output to standard 4x6 inch thermal shipping labels (288x432 pt) or A4 sheets arranged in 4-up or 2-up grids for regular laser and inkjet printers."
-                }
-              }
-            ]
-          }
-        ]
-      }
+      try {
+        var saved = localStorage.getItem('ecomlabel-theme');
+        if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+      } catch (e) {}
     </script>
   </head>
-  <body class="bg-[#FAFAFC] text-[#111827] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]">
-    <div id="root"></div>
+  <body>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

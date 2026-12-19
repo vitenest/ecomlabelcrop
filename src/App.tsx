@@ -1,225 +1,208 @@
-import { useEffect, useState } from 'react';
-import { Navbar } from './components/Navbar';
-import { LabelWorkspace } from './components/LabelWorkspace';
-import { SeoSections } from './components/SeoSections';
-import { AdSlot } from './components/AdSlot';
-import { getRouteByPlatform, getRouteBySlug } from './lib/toolRoutes';
-import { registerWebMcpTools } from './lib/webmcp';
-import type { PlatformId } from './lib/platforms';
+import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Moon, Sun } from 'lucide-react';
+import { AdSpace } from './components/AdSpace';
+import { Cropper } from './components/Cropper';
+import { Merger } from './components/Merger';
+import { PlatformIcon } from './components/PlatformIcon';
+import { loadAds } from './lib/ads';
+import { PAGES, cropPages, pageAt, type Page } from './lib/pages';
+import { NAME, updateHead } from './lib/seo';
+import { registerTools, type CropControls } from './lib/webmcp';
 
-export function App() {
-  const [pathname, setPathname] = useState<string>(() =>
-    typeof window !== 'undefined' ? window.location.pathname : '/'
-  );
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) {
-      return 'dark';
-    }
-    return 'light';
-  });
+type Navigate = (slug: string) => void;
 
-  function toggleTheme() {
-    setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      if (typeof document !== 'undefined') {
-        document.documentElement.classList.toggle('dark', next === 'dark');
-        try {
-          localStorage.setItem('ecomlabel-theme', next);
-        } catch {
-          // ignore storage errors
-        }
-      }
-      return next;
-    });
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle('dark');
+  try {
+    localStorage.setItem('ecomlabel-theme', dark ? 'dark' : 'light');
+  } catch {
+    // Storage can be off. The choice then lasts until the page closes.
   }
+}
 
-  const route = getRouteBySlug(pathname);
+interface LinkProps {
+  to: string;
+  navigate: Navigate;
+  className?: string;
+  current?: boolean;
+  children: ReactNode;
+}
 
-  function navigate(slug: string) {
-    if (typeof window === 'undefined') return;
-    if (window.location.pathname !== slug) {
-      window.history.pushState({}, '', slug);
-      setPathname(slug);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+function Link({ to, navigate, className, current, children }: LinkProps) {
+  function open(event: MouseEvent) {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate(to);
   }
-
-  function handlePlatformChange(platformId: PlatformId) {
-    const targetRoute = getRouteByPlatform(platformId);
-    if (typeof window !== 'undefined' && window.location.pathname !== targetRoute.slug) {
-      window.history.pushState({}, '', targetRoute.slug);
-      setPathname(targetRoute.slug);
-    }
-  }
-
-  useEffect(() => {
-    const onPopState = () => setPathname(window.location.pathname);
-    window.addEventListener('popstate', onPopState);
-    registerWebMcpTools(handlePlatformChange);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  // Update document head & JSON-LD schema dynamically per route
-  useEffect(() => {
-    document.title = route.title;
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute('content', route.description);
-
-    const canonical = document.querySelector('link[rel="canonical"]');
-    const fullUrl = `https://vitenest.com/ecomlabelcrop${route.slug === '/' ? '/' : route.slug}`;
-    if (canonical) canonical.setAttribute('href', fullUrl);
-
-    const schemaEl = document.getElementById('dynamic-schema');
-    if (schemaEl) {
-      const schema = {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': ['WebApplication', 'SoftwareApplication'],
-            name: `EcomLabel Crop${route.slug === '/' ? '' : ` – ${route.navLabel}`}`,
-            url: fullUrl,
-            applicationCategory: 'UtilitiesApplication',
-            operatingSystem: 'All',
-            description: route.description,
-            offers: {
-              '@type': 'Offer',
-              price: '0',
-              priceCurrency: 'INR',
-            },
-            publisher: {
-              '@type': 'Organization',
-              name: 'ViteNest',
-              url: 'https://vitenest.com',
-            },
-          },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Home',
-                item: 'https://vitenest.com/ecomlabelcrop/',
-              },
-              ...(route.slug !== '/'
-                ? [
-                    {
-                      '@type': 'ListItem',
-                      position: 2,
-                      name: `${route.navLabel} Label Cropper`,
-                      item: fullUrl,
-                    },
-                  ]
-                : []),
-            ],
-          },
-          {
-            '@type': 'FAQPage',
-            mainEntity: route.faqs.map((faq) => ({
-              '@type': 'Question',
-              name: faq.q,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: faq.a,
-              },
-            })),
-          },
-        ],
-      };
-      schemaEl.textContent = JSON.stringify(schema);
-    }
-  }, [route]);
-
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-[#070B14] dark:text-slate-100">
-      {/* Architectural grid + ambient dual-tone glow */}
-      <div
-        aria-hidden="true"
-        className="bg-grid-pattern pointer-events-none fixed inset-0 z-0 [mask-image:radial-gradient(ellipse_85%_65%_at_50%_0%,#000_55%,transparent_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[520px] bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(37,99,235,0.14),transparent)] dark:bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(59,130,246,0.22),transparent)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed right-0 top-24 z-0 h-[360px] w-[360px] rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/15"
-      />
-
-      <Navbar onNavigate={navigate} theme={theme} onToggleTheme={toggleTheme} />
-
-      <main className="relative z-10 pb-20 lg:pb-12">
-        {/* Hero */}
-        <section className="mx-auto max-w-[1040px] px-4 pb-8 pt-8 text-center sm:px-6 sm:pt-12">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/90 px-3.5 py-1 text-xs font-semibold text-blue-700 shadow-xs backdrop-blur-sm dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            100% Client-Side • Zero Server Uploads • Instant PDF Processing
-          </div>
-
-          <h1 className="mx-auto max-w-3xl bg-gradient-to-b from-slate-950 via-slate-800 to-slate-600 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl lg:text-5xl dark:from-white dark:via-slate-100 dark:to-slate-400">
-            {route.h1}
-          </h1>
-          <p className="mx-auto mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
-            {route.subtitle}
-          </p>
-
-          {/* Feature Highlights */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-              Thermal 4×6&quot; &amp; A4 (2-in-1 / 4-in-1)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
-              Merge &amp; Rotate Multi-PDFs
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              9+ Indian Marketplaces
-            </span>
-          </div>
-        </section>
-
-        {/* Interactive Workspace */}
-        <LabelWorkspace
-          selectedPlatform={route.platformId}
-          onPlatformChange={handlePlatformChange}
-        />
-
-        {/* In-Content Ad Slot */}
-        <AdSlot slotId="below-workspace" format="in-content" className="mt-10" />
-
-        {/* On-Page SEO Content */}
-        <SeoSections route={route} onNavigate={navigate} />
-
-        {/* Footer Ad Slot */}
-        <AdSlot slotId="footer-banner" format="footer" className="mb-4" />
-      </main>
-
-      <footer className="relative z-10 border-t border-slate-200/80 bg-white/80 py-8 text-center text-sm text-slate-600 backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-950/80 dark:text-slate-400">
-        <div className="mx-auto max-w-[1040px] space-y-1.5 px-4 sm:px-6">
-          <p>
-            © {new Date().getFullYear()} EcomLabel Crop • Powered by{' '}
-            <a
-              href="https://vitenest.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
-            >
-              ViteNest
-            </a>
-          </p>
-          <p className="text-xs text-slate-400 dark:text-slate-500">
-            All PDFs are processed locally in your browser. Zero server uploads.
-          </p>
-        </div>
-      </footer>
-    </div>
+    <a href={to} onClick={open} className={className} aria-current={current ? 'page' : undefined}>
+      {children}
+    </a>
   );
 }
 
-export default App;
+function Article({ page }: { page: Page }) {
+  return (
+    <article className="min-w-0 max-w-2xl flex-1">
+      {page.steps && (
+        <section className="mb-12">
+          <h2 className="heading">{page.steps.heading}</h2>
+          <ol className="mt-4 list-decimal space-y-2 pl-5 marker:text-muted">
+            {page.steps.items.map((step) => (
+              <li key={step} className="pl-1">
+                {step}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {page.sections.map((section, i) => (
+        <Fragment key={section.heading}>
+          <section className="mb-12">
+            <h2 className="heading">{section.heading}</h2>
+            {section.paragraphs.map((text) => (
+              <p key={text} className="mt-3">
+                {text}
+              </p>
+            ))}
+          </section>
+          {i === 0 && page.tool !== 'none' && <AdSpace slot="in-content" className="mb-12" />}
+        </Fragment>
+      ))}
+      {page.faqs.length > 0 && (
+        <section>
+          <h2 className="heading">Common questions</h2>
+          {page.faqs.map(({ q, a }) => (
+            <div key={q} className="mt-5">
+              <h3 className="font-semibold">{q}</h3>
+              <p className="mt-1 text-muted">{a}</p>
+            </div>
+          ))}
+        </section>
+      )}
+    </article>
+  );
+}
+
+export function App({ path: firstPath }: { path: string }) {
+  const [path, setPath] = useState(firstPath);
+  const controls = useRef<CropControls | null>(null);
+  const page = pageAt(path);
+
+  function navigate(slug: string) {
+    if (slug !== window.location.pathname) window.history.pushState(null, '', slug);
+    setPath(slug);
+    window.scrollTo(0, 0);
+  }
+
+  useEffect(() => {
+    const back = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', back);
+    loadAds();
+    const removeTools = registerTools(controls, navigate);
+    return () => {
+      window.removeEventListener('popstate', back);
+      removeTools?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (page) updateHead(page);
+  }, [page]);
+
+  return (
+    <>
+      <header className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+        <Link to="/" navigate={navigate} className="flex items-center gap-2.5 font-semibold">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          {NAME}
+        </Link>
+        <nav aria-label="Tools" className="ml-auto flex items-center gap-5 text-sm">
+          <Link to="/" navigate={navigate} current={page?.tool === 'crop'} className="nav-link">
+            Crop
+          </Link>
+          <Link to="/merge-label-pdf" navigate={navigate} current={page?.tool === 'merge'} className="nav-link">
+            Merge
+          </Link>
+          <button type="button" className="btn-icon" aria-label="Switch between light and dark" onClick={toggleTheme}>
+            <Moon className="size-4 dark:hidden" />
+            <Sun className="hidden size-4 dark:block" />
+          </button>
+        </nav>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 pb-16">
+        {!page ? (
+          <div className="py-24 text-center">
+            <h1 className="text-3xl font-semibold tracking-tight">Page not found</h1>
+            <p className="mt-3 text-muted">This address does not exist. The label cropper is one click away.</p>
+            <Link to="/" navigate={navigate} className="btn-primary mt-6">
+              Open the label cropper
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="pb-6 pt-6 sm:pt-10">
+              <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{page.h1}</h1>
+              <p className="mt-2 max-w-2xl text-lg text-muted">{page.intro}</p>
+            </div>
+
+            {page.tool === 'crop' && (
+              <nav aria-label="Marketplaces" className="no-scrollbar -mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 lg:flex-wrap">
+                {cropPages.map((item) => (
+                  <Link key={item.slug} to={item.slug} navigate={navigate} current={item === page} className="chip">
+                    <PlatformIcon platformId={item.platform} className="size-5" />
+                    {item.name}
+                  </Link>
+                ))}
+              </nav>
+            )}
+
+            {page.tool === 'crop' && (
+              <Cropper platform={page.platform} controls={controls} onAutomatic={() => navigate('/')} />
+            )}
+            {page.tool === 'merge' && <Merger />}
+
+            {page.tool !== 'none' && (
+              <>
+                <AdSpace slot="below-tool" className="mt-12" />
+                <AdSpace slot="below-tool-mobile" className="mt-12" />
+              </>
+            )}
+
+            <div className={`flex justify-between gap-12 ${page.tool === 'none' ? 'mt-4' : 'mt-16'}`}>
+              <Article page={page} />
+              {page.tool !== 'none' && <AdSpace slot="sidebar" className="sticky top-6 self-start" />}
+            </div>
+
+            {page.tool !== 'none' && (
+              <>
+                <AdSpace slot="footer" className="mt-16" />
+                <AdSpace slot="footer-mobile" className="mt-16" />
+              </>
+            )}
+          </>
+        )}
+      </main>
+
+      <footer className="border-t border-line">
+        <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted">
+          <nav aria-label="All pages" className="flex flex-wrap gap-x-5 gap-y-2">
+            {PAGES.map((item) => (
+              <Link key={item.slug} to={item.slug} navigate={navigate} className="nav-link">
+                {item.tool === 'crop' && item.slug !== '/' ? `${item.name} label crop` : item.slug === '/' ? 'Label cropper' : item.name}
+              </Link>
+            ))}
+          </nav>
+          <p className="mt-6">
+            Made by{' '}
+            <a href="https://vitenest.com/" className="underline">
+              ViteNest
+            </a>
+            . Not connected to the marketplaces named here.
+          </p>
+        </div>
+      </footer>
+    </>
+  );
+}
