@@ -4,4 +4,3 @@ dist-ssr
 *.tsbuildinfo
 .DS_Store
 *.local
-/data

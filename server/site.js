@@ -1,11 +1,9 @@
-/** Serves the built website and the admin page. PDFs never come here: they are handled in the visitor's browser. */
+/** Serves the built website. PDFs never come here: they are handled in the visitor's browser. */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { createAdmin } from './admin.js';
-import { createSettings } from './settings.js';
 
 const root = path.join(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -36,10 +34,9 @@ function entry(name, body) {
   };
 }
 
-export async function createSite({ dataDir, password, vitenestOrigin }) {
+export async function createSite(settings) {
   const { render } = await import('../dist-ssr/entry-server.js');
   const template = fs.readFileSync(path.join(root, 'dist-ssr', 'template.html'), 'utf8');
-  const settings = createSettings({ dataDir, vitenestOrigin });
 
   // Everything is kept in memory, so an address can never reach a file outside this list.
   const files = new Map();
@@ -49,16 +46,9 @@ export async function createSite({ dataDir, password, vitenestOrigin }) {
     files.set(`/${path.relative(dist, file).split(path.sep).join('/')}`, entry(file, fs.readFileSync(file)));
   }
 
-  let pages;
-  /** Writes all pages again with the saved settings: at the start, and after each change in the admin page. */
-  function renderPages() {
-    pages = new Map(
-      render(template, settings.get()).map(({ slug, html }) => [slug, entry('page.html', Buffer.from(html))]),
-    );
-  }
-  renderPages();
-
-  const admin = createAdmin({ settings, password, onSave: renderPages });
+  const pages = new Map(
+    render(template, settings).map(({ slug, html }) => [slug, entry('page.html', Buffer.from(html))]),
+  );
 
   function send(req, res, status, item, cache) {
     const headers = {
@@ -79,8 +69,7 @@ export async function createSite({ dataDir, password, vitenestOrigin }) {
     res.writeHead(status, headers).end(req.method === 'HEAD' ? undefined : body);
   }
 
-  async function answer(req, res) {
-    if (await admin(req, res)) return;
+  function answer(req, res) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
 
     const [address, query] = req.url.split(/\?(.*)/s);
@@ -101,10 +90,12 @@ export async function createSite({ dataDir, password, vitenestOrigin }) {
   }
 
   return http.createServer((req, res) => {
-    answer(req, res).catch((problem) => {
+    try {
+      answer(req, res);
+    } catch (problem) {
       console.error(problem);
       if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain' });
       res.end('Something went wrong. Please try again.');
-    });
+    }
   });
 }

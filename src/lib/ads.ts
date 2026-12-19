@@ -1,12 +1,12 @@
 /**
- * Ads are managed in the admin panel of ViteNest, the parent company: code, images or videos. The site key is
- * pasted in this website's own admin page. Without a key the live site has no ad places, and the development
+ * Ads are managed in the admin panel of ViteNest, the parent company: code, images or videos. The site key
+ * comes from VITENEST_KEY in the host's environment settings. Without a key the live site has no ad places, and the development
  * server shows grey boxes where they would be.
  */
 import slots from './ad-slots.json';
 import { settings } from './settings';
 
-/** Functions, because the server writes the pages again when the settings change. */
+/** Functions, because the server fills in the settings after this file has loaded. */
 export const adsPreview = () => import.meta.env.DEV && !settings.vitenestKey;
 export const adsEnabled = () => settings.vitenestKey !== '' || adsPreview();
 

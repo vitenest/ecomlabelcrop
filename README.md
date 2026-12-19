@@ -7,30 +7,48 @@ npm install
 npm run dev      # work on the site
 npm run build    # writes every page as finished HTML into dist
 npm start        # runs the built site, like the live server
-npm test         # checks the label detection, the built site and the admin page, so build first
+npm test         # checks the label detection, the built site and the server, so build first
 ```
 
-## Admin page: ads and Tag Manager
+## Ads and Tag Manager
 
-`/admin` is where you paste the codes. Nothing is fixed in the website's code, and a change is live at once.
+Set these in the environment settings of the host, then restart or redeploy. Both are optional, and each can be the whole
+code or only the key. On your own computer, put them in `.env.local` (see `.env.example`).
 
-- **ViteNest code:** ViteNest (https://vitenest.com) is the parent company. Its admin panel holds the ads of all its
-  websites: ad code from any network, images or videos. Connect `ecomlabelcrop.com` there and paste the code it gives you.
-- **Google Tag Manager:** paste the code or the `GTM-` ID. For page views after the first one, use the "History Change"
-  trigger, because moving between pages does not reload the site.
+| Name | Value |
+| --- | --- |
+| `VITENEST_KEY` | The ViteNest site key, starting with `vn_`. Without it there are no ads. |
+| `GTM_ID` | The Google Tag Manager ID, starting with `GTM-`. |
 
-The page lists every ad place with the slot name and size to create in ViteNest, and shows which ones exist and have an ad.
-The list itself is in `src/lib/ad-slots.json`. A place without a running ad closes itself. Phone slots are used below 768 px.
-`npm run dev` without a ViteNest key shows grey boxes in the ad places.
+ViteNest (https://vitenest.com) is the parent company. Its admin panel holds the ads of all its websites: ad code from any
+network, images or videos. Connect `ecomlabelcrop.com` there, and add a slot with exactly these names and sizes for the
+places you want to use. A place without a running ad closes itself. Phone slots are used below 768 px.
+
+| Slot | Size | Where | Device |
+| --- | --- | --- | --- |
+| `top-desktop` | 728 × 90 | Above the tool | Desktop |
+| `top-phone` | 320 × 50 | Above the tool | Phone |
+| `above-download` | 300 × 50 | Above the download button | All |
+| `below-download` | 300 × 250 | Below the download button | All |
+| `popup-desktop` | 336 × 280 | In the download sheet | Desktop |
+| `popup-phone` | 300 × 250 | In the download sheet | Phone |
+| `below-tool-desktop` | 728 × 90 | Below the tool | Desktop |
+| `below-tool-phone` | 320 × 100 | Below the tool | Phone |
+| `in-content-desktop` | 728 × 90 | In the text | Desktop |
+| `in-content-phone` | 300 × 250 | In the text | Phone |
+| `questions-desktop` | 728 × 90 | Before the questions | Desktop |
+| `questions-phone` | 300 × 250 | Before the questions | Phone |
+| `footer-desktop` | 728 × 90 | End of the page | Desktop |
+| `footer-phone` | 320 × 100 | End of the page | Phone |
+| `left-rail` | 160 × 600 | Left of the tool | Wide screens |
+| `right-rail` | 160 × 600 | Right of the tool | Wide screens |
+
+The list comes from `src/lib/ad-slots.json`. `npm run dev` without a key shows grey boxes in the ad places. In Tag Manager,
+use the "History Change" trigger for page views after the first one, because moving between pages does not reload the site.
 
 ## Going live
 
-The Docker image listens on port 80. Set these on the host:
-
-1. `ADMIN_PASSWORD`, at least 10 characters. Without it the admin page is off.
-2. Permanent storage at `/data`. Without it the saved codes are lost with each new version.
-
-On your own computer, put `ADMIN_PASSWORD` in `.env.local`. The codes are then saved in the `data` folder.
+The Docker image listens on port 80 and stores nothing, so it needs no permanent storage.
 
 ## Search engines and AI assistants
 

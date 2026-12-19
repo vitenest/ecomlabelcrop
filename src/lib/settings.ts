@@ -1,4 +1,4 @@
-/** Set by the owner in the admin page. The server writes them into every page as window.__SITE__. */
+/** Set in the environment settings of the host. The server writes them into every page as window.__SITE__. */
 export interface SiteSettings {
   vitenestKey: string;
   gtmId: string;

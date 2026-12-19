@@ -1,4 +1,4 @@
-/** Turns the app into finished HTML: once while building, and in the server when the settings change. */
+/** Turns the app into finished HTML: once while building, and in the server when it starts, with the settings. */
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { App } from './App';

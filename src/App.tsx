@@ -208,6 +208,11 @@ function Footer({ navigate }: { navigate: Navigate }) {
                 </Link>
               </li>
             ))}
+            <li>
+              <a href="https://vitenest.com/contact" className="foot-link">
+                Contact us
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

@@ -26,7 +26,7 @@ for (const mark of ['<!--head-->', '<!--app-->', '<style>']) {
   if (!template.includes(mark)) throw new Error(`index.html has no ${mark}`);
 }
 
-// The server fills this in again when the settings in the admin page change.
+// The server fills this in again when it starts, with the settings of the host.
 fs.writeFileSync(path.join(root, 'dist-ssr', 'template.html'), template);
 
 for (const { slug, html } of render(template)) {

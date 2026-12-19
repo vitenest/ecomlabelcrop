@@ -1,4 +1,4 @@
-/** Google Tag Manager. Only used when the owner has saved a container ID in the admin page. */
+/** Google Tag Manager. Only used when GTM_ID is set in the host's environment settings. */
 import { settings } from './settings';
 
 /** Waits until the page has loaded, like the ads. Moving between pages is seen by Tag Manager's own history trigger. */
