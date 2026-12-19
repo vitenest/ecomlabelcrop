@@ -21,27 +21,23 @@ code or only the key. On your own computer, put them in `.env.local` (see `.env.
 | `GTM_ID` | The Google Tag Manager ID, starting with `GTM-`. |
 
 ViteNest (https://vitenest.com) is the parent company. Its admin panel holds the ads of all its websites: ad code from any
-network, images or videos. Connect `ecomlabelcrop.com` there, and add a slot with exactly these names and sizes for the
-places you want to use. A place without a running ad closes itself. Phone slots are used below 768 px.
+network, images or videos, for PC, tablet and mobile. After the key is live, click "Find ad places" there once. It adds
+the places below that are not standard places of ViteNest. The standard places work here too. A place without a running ad closes itself.
 
-| Slot | Size | Where | Device |
+| Place | Where | PC and tablet | Mobile |
 | --- | --- | --- | --- |
-| `top-desktop` | 728 × 90 | Above the tool | Desktop |
-| `top-phone` | 320 × 50 | Above the tool | Phone |
-| `above-download` | 300 × 50 | Above the download button | All |
-| `below-download` | 300 × 250 | Below the download button | All |
-| `popup-desktop` | 336 × 280 | In the download sheet | Desktop |
-| `popup-phone` | 300 × 250 | In the download sheet | Phone |
-| `below-tool-desktop` | 728 × 90 | Below the tool | Desktop |
-| `below-tool-phone` | 320 × 100 | Below the tool | Phone |
-| `in-content-desktop` | 728 × 90 | In the text | Desktop |
-| `in-content-phone` | 300 × 250 | In the text | Phone |
-| `questions-desktop` | 728 × 90 | Before the questions | Desktop |
-| `questions-phone` | 300 × 250 | Before the questions | Phone |
-| `footer-desktop` | 728 × 90 | End of the page | Desktop |
-| `footer-phone` | 320 × 100 | End of the page | Phone |
-| `left-rail` | 160 × 600 | Left of the tool | Wide screens |
-| `right-rail` | 160 × 600 | Right of the tool | Wide screens |
+| `above-tool` | Above the tool | 728 × 90 | 320 × 50 |
+| `above-download` | Above the download button | 300 × 50 | 300 × 50 |
+| `below-download` | Below the download button | 300 × 250 | 300 × 250 |
+| `download-popup` | In the download sheet | 336 × 280 | 300 × 250 |
+| `below-tool` | Below the tool | 728 × 90 | 320 × 100 |
+| `in-text` | After the steps | 728 × 90 | 300 × 250 |
+| `before-questions` | Before the questions | 728 × 90 | 300 × 250 |
+| `page-end` | End of the page | 728 × 90 | 320 × 100 |
+| `sidebar` | Left and right of the tool | 160 × 600 | – |
+
+The sidebar places only show on PC screens from 1200 px wide. Use either `above-tool` or the standard place "Top of the page",
+and either `page-end` or "Above the footer", because those two sit close together.
 
 The list comes from `src/lib/ad-slots.json`. `npm run dev` without a key shows grey boxes in the ad places. In Tag Manager,
 use the "History Change" trigger for page views after the first one, because moving between pages does not reload the site.

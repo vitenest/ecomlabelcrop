@@ -94,7 +94,7 @@ export const PAGES: Page[] = [
         'Download the label PDF from your seller panel.',
         'Add one or more PDFs above. Every page is checked for its label.',
         'Choose the export size: thermal 4×6, A6, A5, or A4 with 1, 2 or 4 labels.',
-        'Check the print preview, then download one PDF with all labels.',
+        'Crop, then download one PDF with all labels.',
       ],
     },
     faqs: [
@@ -154,8 +154,8 @@ export const PAGES: Page[] = [
       items: [
         'In Flipkart Seller Hub, download the labels for your orders as a PDF.',
         'Add the PDF above. Ekart and other courier labels work the same way.',
-        'Keep "Remove invoice" on and choose 4×6 thermal or A4.',
-        'Check the preview and download the cropped labels.',
+        'Choose 4×6 thermal or A4. The invoice is removed for you.',
+        'Download the cropped labels.',
       ],
     },
     faqs: [
@@ -165,7 +165,7 @@ export const PAGES: Page[] = [
       },
       {
         q: 'Do I still need to give the customer the Flipkart invoice?',
-        a: 'Follow the packing rules in your Seller Hub. If you need the invoice, print it from the original PDF, or turn "Remove invoice" off to keep it on the page.',
+        a: 'Follow the packing rules in your Seller Hub. If you need the invoice, print it from the original PDF, or turn "Remove invoice" off to keep it on the page. This setting is there on tablets and computers.',
       },
       {
         q: 'Can I crop a Flipkart PDF with hundreds of labels?',
@@ -203,7 +203,7 @@ export const PAGES: Page[] = [
         heading: 'Why are Meesho labels turned sideways for 4×6?',
         paragraphs: [
           'A label that is wider than it is tall prints clearly larger on a 4×6 sticker when it is turned by 90 degrees, and Meesho labels are often wide.',
-          'EcomLabel Crop turns them for you. Prefer them upright? Use the Turn button until the print preview looks right.',
+          'EcomLabel Crop turns them for you. Prefer them upright? Use the Turn button until the print preview looks right. This setting is there on tablets and computers.',
         ],
       },
       {
@@ -219,7 +219,7 @@ export const PAGES: Page[] = [
         'In the Meesho Supplier Panel, select your orders and download their labels.',
         'Add the PDF, or several PDFs, above.',
         'Choose 4×6 thermal or A4 with 4 labels.',
-        'Check the preview and download one PDF with all labels.',
+        'Download one PDF with all labels.',
       ],
     },
     faqs: [
@@ -269,7 +269,7 @@ export const PAGES: Page[] = [
       {
         heading: 'How do I keep the Amazon invoices?',
         paragraphs: [
-          'Turn "Remove invoice" off and all pages are kept. With A4 and 2 labels per sheet, a label and the invoice page after it then share one sheet.',
+          'Turn "Remove invoice" off and all pages are kept. This setting is there on tablets and computers. With A4 and 2 labels per sheet, a label and the invoice page after it then share one sheet.',
         ],
       },
     ],
@@ -293,7 +293,7 @@ export const PAGES: Page[] = [
       },
       {
         q: 'A label is missing. What can I do?',
-        a: 'Turn "Remove invoice" off to include every page again, or use "Adjust crop" to draw the area yourself.',
+        a: 'Turn "Remove invoice" off to include every page again, or use "Adjust crop" to draw the area yourself. On a phone, use the Custom page for this.',
       },
       PRIVATE,
       SIZE,
@@ -325,14 +325,14 @@ export const PAGES: Page[] = [
         heading: 'How are Myntra partner labels cropped?',
         paragraphs: [
           'The label is cut out to its printed edges, without the tax invoice if there is one on the page.',
-          'Warehouses and couriers can use different layouts. If the yellow crop area in the preview misses a part, choose "Adjust crop" and drag the corners. The same area is then used for every page.',
+          'Warehouses and couriers can use different layouts. If the yellow crop area in the preview misses a part, choose "Adjust crop" and drag the corners. The same area is then used for every page. On a phone, use the Custom page for this.',
         ],
       },
       {
         heading: 'Which size should I print Myntra labels in?',
         paragraphs: [
           'Use thermal 4×6 for a label printer. Without one, A4 with 4 labels saves the most paper, and A4 with 2 labels prints larger.',
-          'Look at the print preview before you download. It shows the first sheet exactly as it will print.',
+          'On tablets and computers, the print preview shows the first sheet exactly as it will print.',
         ],
       },
     ],
@@ -444,14 +444,14 @@ export const PAGES: Page[] = [
       heading: 'How to crop JioMart labels',
       items: [
         'Download the label PDF from the JioMart seller panel.',
-        'Add it above and look at the print preview.',
+        'Add it above.',
         'Choose 4×6 thermal or A4 and download.',
       ],
     },
     faqs: [
       {
         q: 'What if my JioMart label has another layout?',
-        a: 'Choose "Adjust crop" and drag the frame around the label. The area is used for all pages of your PDFs.',
+        a: 'Choose "Adjust crop" and drag the frame around the label. The area is used for all pages of your PDFs. On a phone, use the Custom page for this.',
       },
       PRIVATE,
       SIZE,
@@ -496,7 +496,7 @@ export const PAGES: Page[] = [
       items: [
         'Download your labels from the Snapdeal seller panel.',
         'Add the PDF above.',
-        'Choose the paper size, check the preview and download.',
+        'Choose the paper size and download.',
       ],
     },
     faqs: [
@@ -637,7 +637,7 @@ export const PAGES: Page[] = [
         heading: 'Merge or crop: which one do I need?',
         paragraphs: [
           'Use merge when the pages are already the right size and you only want one file. Use the label cropper when the label shares a page with an invoice or white space.',
-          'PDFs you cropped in the same tab are offered here, so you can merge them without choosing the files again. The list is gone when you close the tab.',
+          'PDFs you cropped in the same tab are offered here, so you can merge them without choosing the files again. You can add your own label PDFs to them. The list is gone when you close the tab.',
         ],
       },
       {
