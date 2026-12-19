@@ -40,19 +40,24 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'auto',
     name: 'All',
-    title: 'Shipping Label Crop Tool: Free 4x6 & A4 PDF Cropper',
+    title: 'Label Crop Tool: Free Shipping Label Cropper for 4x6 & A4',
     description:
-      'Crop Flipkart, Meesho, Amazon and Myntra shipping labels for 4x6 thermal or A4 printing. Removes the tax invoice. Free, in bulk, private in your browser.',
+      'Free label crop tool for Flipkart, Meesho, Amazon and Myntra sellers. Crop shipping labels in bulk for 4x6 thermal or A4 and remove the invoice. No upload.',
     keywords: [
-      'shipping label crop',
-      'label cropper',
-      '4x6 label crop',
+      'label crop',
+      'label crop tool',
+      'shipping label crop tool',
+      'shipping label cropper',
       'ecommerce label crop',
-      'invoice remover',
-      'thermal label pdf',
+      'label cropper online free',
+      '4x6 label crop',
+      'crop shipping label pdf',
+      'remove invoice from label',
+      'thermal label crop',
+      'bulk label crop',
     ],
-    h1: 'Crop shipping labels for 4×6 or A4',
-    intro: 'Add your label PDFs. The invoice is removed and every label is ready to print.',
+    h1: 'Free shipping label crop tool',
+    intro: 'Crop label PDFs for 4×6 thermal, A6, A5 or A4. The invoice is removed and every label is ready to print.',
     sections: [
       {
         heading: 'What is a shipping label cropper?',
@@ -66,6 +71,20 @@ export const PAGES: Page[] = [
         paragraphs: [
           'Choose 4×6 thermal if you have a label printer: each label gets its own 4 × 6 inch (about 100 × 150 mm) page. With a normal inkjet or laser printer, choose A4 with 4 labels to save paper, or A4 with 2 labels for larger print.',
           'Wide labels are turned automatically when that prints them larger.',
+        ],
+      },
+      {
+        heading: 'How do I remove the invoice from a shipping label?',
+        paragraphs: [
+          'Add the label PDF and leave "Remove invoice" on. The tool looks for the invoice title on each page and keeps the label above it. Pages that only hold an invoice are left out.',
+          'If you need the invoice for the parcel, turn the option off, or print it from your original PDF.',
+        ],
+      },
+      {
+        heading: 'How do I print 4 shipping labels on one A4 sheet?',
+        paragraphs: [
+          'Choose "A4, 4 labels" as the export size. The labels are placed two by two, so a normal printer uses one sheet for four orders.',
+          'For self-adhesive sheets, pick a sheet with four equal labels and print at 100%.',
         ],
       },
     ],
@@ -98,18 +117,23 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'flipkart',
     name: 'Flipkart',
-    title: 'Flipkart Label Crop: Free 4x6 Thermal & A4 PDF Tool',
+    title: 'Flipkart Label Crop Tool: Free 4x6 & A4, Without Invoice',
     description:
-      'Crop Flipkart shipping labels to 4x6 thermal or A4 size and remove the tax invoice. Bulk PDFs from Seller Hub, free and without upload.',
+      'Crop Flipkart labels online for free. Remove the tax invoice, fit Ekart shipping labels to 4x6 thermal or 4 on A4, and print hundreds in bulk. No upload.',
     keywords: [
       'flipkart label crop',
+      'flipkart label crop tool',
       'flipkart label cropper',
-      'flipkart label 4x6',
-      'flipkart invoice remove',
+      'flipkart shipping label crop',
+      'flipkart label crop 4x6',
+      'flipkart label crop online free',
+      'flipkart label without invoice',
+      'flipkart thermal label print',
       'ekart label crop',
+      'flipkart bulk label crop',
     ],
-    h1: 'Flipkart label crop',
-    intro: 'Turn Flipkart Seller Hub PDFs into clean 4×6 or A4 labels, without the tax invoice.',
+    h1: 'Flipkart label crop tool',
+    intro: 'Turn Flipkart Seller Hub PDFs into clean 4×6 or A4 shipping labels, without the tax invoice.',
     sections: [
       {
         heading: 'What is cut from a Flipkart label PDF?',
@@ -136,6 +160,10 @@ export const PAGES: Page[] = [
     },
     faqs: [
       {
+        q: 'How do I get a Flipkart label without the invoice?',
+        a: 'Add the Flipkart PDF and keep "Remove invoice" on. Everything from the words "Tax Invoice" down is cut away, and only the shipping label is left to print.',
+      },
+      {
         q: 'Do I still need to give the customer the Flipkart invoice?',
         a: 'Follow the packing rules in your Seller Hub. If you need the invoice, print it from the original PDF, or turn "Remove invoice" off to keep it on the page.',
       },
@@ -153,18 +181,23 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'meesho',
     name: 'Meesho',
-    title: 'Meesho Label Crop: Free Bulk 4x6 & A4 PDF Cropper',
+    title: 'Meesho Label Crop Tool: Free Bulk 4x6 & A4 Label Cropper',
     description:
-      'Crop Meesho labels in bulk for 4x6 thermal printers or A4 sheets. Removes the tax invoice from Valmo, Delhivery and other courier labels. Free and private.',
+      'Crop Meesho labels online in bulk for free. Remove the invoice from Valmo, Delhivery and other courier labels, then print on 4x6 thermal or A4. No upload.',
     keywords: [
       'meesho label crop',
+      'meesho label crop tool',
       'meesho label cropper',
-      'meesho label 4x6',
+      'meesho shipping label crop',
+      'meesho label crop online free',
+      'meesho label crop 4x6',
+      'meesho bulk label crop',
+      'meesho label without invoice',
       'valmo label crop',
-      'meesho bulk label',
+      'meesho thermal label print',
     ],
-    h1: 'Meesho label crop',
-    intro: 'Crop a whole day of Meesho orders at once, with the invoice removed.',
+    h1: 'Meesho label crop tool',
+    intro: 'Crop a whole day of Meesho shipping labels at once, with the invoice removed.',
     sections: [
       {
         heading: 'Why are Meesho labels turned sideways for 4×6?',
@@ -191,6 +224,10 @@ export const PAGES: Page[] = [
     },
     faqs: [
       {
+        q: 'How do I print Meesho labels on a 4x6 thermal printer?',
+        a: 'Crop the Meesho PDF with the export size "Thermal 4×6", then print it with the paper size 4 × 6 inch and the scale at 100%. Each label gets its own sticker.',
+      },
+      {
         q: 'Is the product detail table kept on the Meesho label?',
         a: 'Yes. Everything above the tax invoice stays, including the product details that help you pack.',
       },
@@ -205,17 +242,21 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'amazon',
     name: 'Amazon',
-    title: 'Amazon Label Crop India: Free 4x6 & A4 PDF Cropper',
+    title: 'Amazon Label Crop Tool India: Free 4x6 & Invoice Remover',
     description:
-      'Crop Amazon India shipping labels for 4x6 thermal or A4 printing. Leaves out separate invoice pages from Easy Ship PDFs. Free and private.',
+      'Crop Amazon India shipping labels for free. Remove invoice pages from Easy Ship and Self Ship PDFs and print labels on 4x6 thermal or A4. No upload.',
     keywords: [
       'amazon label crop',
-      'amazon shipping label 4x6',
-      'amazon easy ship label',
-      'amazon invoice remove',
-      'atspl label',
+      'amazon label crop tool',
+      'amazon label cropper',
+      'amazon shipping label crop',
+      'amazon label 4x6',
+      'amazon easy ship label crop',
+      'amazon invoice remover',
+      'amazon label without invoice',
+      'amazon seller label print india',
     ],
-    h1: 'Amazon India label crop',
+    h1: 'Amazon label crop tool for India',
     intro: 'Keep the shipping labels, leave out the invoice pages, and print on 4×6 or A4.',
     sections: [
       {
@@ -243,6 +284,10 @@ export const PAGES: Page[] = [
     },
     faqs: [
       {
+        q: 'How do I convert an Amazon A4 label to 4x6?',
+        a: 'Add the A4 PDF from Seller Central and choose "Thermal 4×6". The label is cut out of the page and scaled to fill a 4 × 6 inch page.',
+      },
+      {
         q: 'Does it work for Easy Ship and Self Ship?',
         a: 'Yes, if the label is a PDF. The crop follows what is printed on each page.',
       },
@@ -260,18 +305,34 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'myntra',
     name: 'Myntra',
-    title: 'Myntra Label Crop: Free 4x6 Thermal & A4 PDF Tool',
+    title: 'Myntra Label Crop Tool: Free 4x6 & A4 Shipping Label PDF',
     description:
-      'Crop Myntra shipping label PDFs to 4x6 thermal or A4 sheets. White space and invoice are removed. Free, in bulk, in your browser.',
-    keywords: ['myntra label crop', 'myntra shipping label', 'myntra label 4x6', 'myntra ppmp label'],
-    h1: 'Myntra label crop',
-    intro: 'Print Myntra partner labels on 4×6 stickers or A4 sheets.',
+      'Crop Myntra shipping labels online for free. Trim white space, remove the invoice and print partner labels on 4x6 thermal stickers or A4 sheets, in bulk.',
+    keywords: [
+      'myntra label crop',
+      'myntra label crop tool',
+      'myntra label cropper',
+      'myntra shipping label',
+      'myntra label 4x6',
+      'myntra label print',
+      'myntra ppmp label',
+      'myntra seller label pdf',
+    ],
+    h1: 'Myntra label crop tool',
+    intro: 'Print Myntra partner labels on 4×6 thermal stickers or A4 sheets.',
     sections: [
       {
         heading: 'How are Myntra partner labels cropped?',
         paragraphs: [
           'The label is cut out to its printed edges, without the tax invoice if there is one on the page.',
-          'Warehouses and couriers can use different layouts. If the orange frame in the preview misses a part, choose "Adjust crop" and drag the corners. The same area is then used for every page.',
+          'Warehouses and couriers can use different layouts. If the yellow crop area in the preview misses a part, choose "Adjust crop" and drag the corners. The same area is then used for every page.',
+        ],
+      },
+      {
+        heading: 'Which size should I print Myntra labels in?',
+        paragraphs: [
+          'Use thermal 4×6 for a label printer. Without one, A4 with 4 labels saves the most paper, and A4 with 2 labels prints larger.',
+          'Look at the print preview before you download. It shows the first sheet exactly as it will print.',
         ],
       },
     ],
@@ -279,7 +340,7 @@ export const PAGES: Page[] = [
       heading: 'How to crop Myntra labels',
       items: [
         'Download the shipping labels from the Myntra partner portal.',
-        'Add the PDF above and check the orange frame.',
+        'Add the PDF above and check the yellow crop area.',
         'Choose 4×6 thermal or A4, then download.',
       ],
     },
@@ -298,18 +359,32 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'ajio',
     name: 'Ajio',
-    title: 'Ajio Label Crop: Free 4x6 Thermal & A4 PDF Cropper',
+    title: 'Ajio Label Crop Tool: Free 4x6 & A4 Shipping Label PDF',
     description:
-      'Crop Ajio shipping labels to 4x6 thermal or A4 size, remove the invoice and combine many orders into one PDF. Free and private.',
-    keywords: ['ajio label crop', 'ajio shipping label', 'ajio label 4x6', 'ajio seller label'],
-    h1: 'Ajio label crop',
-    intro: 'Make Ajio seller labels fit your 4×6 or A4 paper.',
+      'Crop Ajio shipping labels online for free. Remove the invoice, join many orders into one PDF and print on 4x6 thermal, A6 or A4 paper. No sign-up.',
+    keywords: [
+      'ajio label crop',
+      'ajio label crop tool',
+      'ajio label cropper',
+      'ajio shipping label',
+      'ajio label 4x6',
+      'ajio seller label print',
+      'ajio label pdf',
+    ],
+    h1: 'Ajio label crop tool',
+    intro: 'Make Ajio seller labels fit your 4×6, A6 or A4 paper.',
     sections: [
       {
         heading: 'How do I print many Ajio orders at once?',
         paragraphs: [
           'Add the PDFs of all orders together. They become a single PDF, so you print once instead of opening each file.',
           'Each label is cut out of its page and scaled to fill your paper, so the barcode is larger and easier to scan.',
+        ],
+      },
+      {
+        heading: 'How do I remove the invoice from an Ajio label?',
+        paragraphs: [
+          'Keep "Remove invoice" on. If the invoice is below the label, it is cut away, and pages with only an invoice are left out of the download.',
         ],
       },
     ],
@@ -336,18 +411,32 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'jiomart',
     name: 'JioMart',
-    title: 'JioMart Label Crop: Free 4x6 Thermal & A4 PDF Tool',
+    title: 'JioMart Label Crop Tool: Free Online 4x6 & A4 Cropper',
     description:
-      'Crop JioMart shipping labels for 4x6 thermal printers or A4 paper. Removes the invoice and white space. Free, no sign-up.',
-    keywords: ['jiomart label crop', 'jiomart shipping label', 'jiomart label 4x6', 'jiomart seller label'],
-    h1: 'JioMart label crop',
-    intro: 'Cut JioMart labels to size for thermal and normal printers.',
+      'Crop JioMart shipping labels online for free. Remove the invoice and white space and print sharp barcodes on 4x6 thermal or A4 paper. No sign-up.',
+    keywords: [
+      'jiomart label crop',
+      'jiomart label crop tool',
+      'jiomart label cropper',
+      'jiomart shipping label',
+      'jiomart label 4x6',
+      'jiomart seller label print',
+      'jiomart label pdf',
+    ],
+    h1: 'JioMart label crop tool',
+    intro: 'Cut JioMart shipping labels to size for thermal and normal printers.',
     sections: [
       {
         heading: 'How can I test a JioMart label before printing all of them?',
         paragraphs: [
           'Print one label on normal paper first, hold it against a 4×6 sticker, and scan the barcode with your phone. If both fit, print the rest.',
           'Each page is checked for an invoice title. What is above it is kept as the label, and the empty edges are trimmed.',
+        ],
+      },
+      {
+        heading: 'How do I print JioMart labels without a thermal printer?',
+        paragraphs: [
+          'Choose A4 with 2 or 4 labels and print on a normal inkjet or laser printer. Cut the sheet and fix each label to its parcel, with the barcode flat and free of folds.',
         ],
       },
     ],
@@ -374,17 +463,31 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'snapdeal',
     name: 'Snapdeal',
-    title: 'Snapdeal Label Crop: Free 4x6 Thermal & A4 Tool',
+    title: 'Snapdeal Label Crop Tool: Free 4x6 or 4 Labels on A4',
     description:
-      'Crop Snapdeal shipping label PDFs to 4x6 thermal or A4 sheets with 2 or 4 labels. Invoice removed. Free and private.',
-    keywords: ['snapdeal label crop', 'snapdeal shipping label', 'snapdeal label 4x6', 'snapdeal seller label'],
-    h1: 'Snapdeal label crop',
-    intro: 'Get print-ready Snapdeal labels from the seller panel PDF.',
+      'Crop Snapdeal shipping labels online for free. Get one label per 4x6 thermal page or 4 labels on one A4 sheet, with the invoice removed. No upload.',
+    keywords: [
+      'snapdeal label crop',
+      'snapdeal label crop tool',
+      'snapdeal label cropper',
+      'snapdeal shipping label',
+      'snapdeal label 4x6',
+      'snapdeal seller label print',
+      '4 labels on one a4',
+    ],
+    h1: 'Snapdeal label crop tool',
+    intro: 'Get print-ready Snapdeal shipping labels from the seller panel PDF.',
     sections: [
       {
         heading: 'Can I mix Snapdeal labels with other marketplaces?',
         paragraphs: [
           'Yes. Add Snapdeal, Flipkart and Meesho PDFs together. Each page is cropped by its own content, so mixed files end up in one print job.',
+        ],
+      },
+      {
+        heading: 'How do I print 4 Snapdeal labels on one A4 page?',
+        paragraphs: [
+          'Choose "A4, 4 labels" as the export size. Four Snapdeal labels are placed on each sheet, two by two, and the last sheet holds what is left.',
         ],
       },
     ],
@@ -411,11 +514,19 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'glowroad',
     name: 'GlowRoad',
-    title: 'GlowRoad Label Crop: Free 4x6 Thermal & A4 Tool',
+    title: 'GlowRoad Label Crop Tool: Free Online on Mobile & PC',
     description:
-      'Crop GlowRoad shipping labels to 4x6 thermal or A4 sheets on a phone or computer. Invoice removed, free and private.',
-    keywords: ['glowroad label crop', 'glowroad shipping label', 'glowroad label 4x6', 'glowroad supplier label'],
-    h1: 'GlowRoad label crop',
+      'Crop GlowRoad shipping labels for free on your phone or computer. Remove the invoice and print on 4x6 thermal or A4 paper. No app and no sign-up.',
+    keywords: [
+      'glowroad label crop',
+      'glowroad label crop tool',
+      'glowroad label cropper',
+      'glowroad shipping label',
+      'glowroad label 4x6',
+      'label crop on mobile',
+      'glowroad supplier label',
+    ],
+    h1: 'GlowRoad label crop tool',
     intro: 'Crop GlowRoad supplier labels on your phone or computer.',
     sections: [
       {
@@ -423,6 +534,12 @@ export const PAGES: Page[] = [
         paragraphs: [
           'Yes. The tool runs in the browser of your phone, so you need neither a computer nor an app.',
           'Save the label PDF, open this page, add the file and download the result. Then print it from the app that belongs to your printer.',
+        ],
+      },
+      {
+        heading: 'Which paper sizes can I use for GlowRoad labels?',
+        paragraphs: [
+          'You can use thermal 4×6, A6, A5, or A4 with 1, 2 or 4 labels. Thermal 4×6 suits a label printer, and A4 suits a printer at home or in a shop.',
         ],
       },
     ],
@@ -445,24 +562,34 @@ export const PAGES: Page[] = [
     tool: 'crop',
     platform: 'custom',
     name: 'Custom',
-    title: 'Custom Label Crop: Shiprocket, Delhivery & Any PDF',
+    title: 'Shiprocket & Delhivery Label Crop: Crop Any Label PDF',
     description:
-      'Draw the crop area yourself for Shiprocket, Delhivery, Blue Dart, DTDC or any other label PDF. Applied to all pages, for 4x6 or A4. Free.',
+      'Crop Shiprocket, Delhivery, Blue Dart, DTDC or any label PDF for free. Draw the crop area once, use it on every page, and print on 4x6 thermal or A4.',
     keywords: [
-      'custom label crop',
       'shiprocket label crop',
-      'delhivery label 4x6',
+      'delhivery label crop',
       'blue dart label crop',
+      'dtdc label crop',
+      'xpressbees label crop',
+      'custom label crop',
       'crop pdf to 4x6',
+      'a4 to 4x6 label converter',
+      'crop any label pdf',
     ],
-    h1: 'Crop any label PDF',
-    intro: 'Drag the frame around the label. Every page is cropped the same way.',
+    h1: 'Crop any shipping label PDF',
+    intro: 'Drag the frame around the label. Every page is cropped the same way, for 4×6 or A4.',
     sections: [
       {
         heading: 'When should I draw the crop area myself?',
         paragraphs: [
           'Draw it yourself when a label comes from a courier or shop system with its own layout, such as Shiprocket, Delhivery, Blue Dart, Xpressbees, DTDC or India Post, or when you want only a part of the label.',
           'The area is stored as a share of the page. Pages of the same size are therefore cropped at exactly the same place. Crop PDFs with different layouts one after the other.',
+        ],
+      },
+      {
+        heading: 'How do I convert an A4 label to 4x6?',
+        paragraphs: [
+          'Add the A4 PDF, draw the frame around the label and choose "Thermal 4×6". The part inside the frame is scaled to fill a 4 × 6 inch page, on every page of the PDF.',
         ],
       },
     ],
@@ -490,11 +617,20 @@ export const PAGES: Page[] = [
     tool: 'merge',
     platform: 'auto',
     name: 'Merge PDFs',
-    title: 'Merge Label PDFs: Combine & Rotate PDF Files Free',
+    title: 'Merge Shipping Labels: Combine Label PDFs Online Free',
     description:
-      'Join shipping labels, invoices or any PDFs into one file. Change the order and rotate each file first. Free and private in your browser.',
-    keywords: ['merge label pdf', 'combine shipping labels', 'merge pdf for printing', 'rotate pdf', 'join label pdf'],
-    h1: 'Merge label PDFs',
+      'Merge shipping label PDFs into one file for free. Join Flipkart, Meesho and Amazon labels, set the order, rotate pages and print them together. No upload.',
+    keywords: [
+      'merge shipping labels',
+      'merge label pdf',
+      'combine shipping labels',
+      'join label pdf',
+      'merge pdf for printing',
+      'merge flipkart and meesho labels',
+      'rotate label pdf',
+      'merge pdf online free',
+    ],
+    h1: 'Merge shipping label PDFs',
     intro: 'Put several PDFs in order, turn them if needed, and print them in one go.',
     sections: [
       {
@@ -502,6 +638,13 @@ export const PAGES: Page[] = [
         paragraphs: [
           'Use merge when the pages are already the right size and you only want one file. Use the label cropper when the label shares a page with an invoice or white space.',
           'PDFs you cropped in the same tab are offered here, so you can merge them without choosing the files again. The list is gone when you close the tab.',
+        ],
+      },
+      {
+        heading: 'Can I merge labels from different marketplaces?',
+        paragraphs: [
+          'Yes. Add Flipkart, Meesho, Amazon and other label PDFs together, and they become one file in the order you choose.',
+          'Each page keeps its own size. For one print job, crop all labels to the same export size first.',
         ],
       },
     ],
@@ -531,10 +674,10 @@ export const PAGES: Page[] = [
     tool: 'none',
     platform: 'auto',
     name: 'About us',
-    title: 'About Us: The Team Behind EcomLabel Crop',
+    title: 'About EcomLabel Crop: Free Label Tool for Online Sellers',
     description:
-      'EcomLabel Crop is a free label tool for online sellers in India, made by ViteNest. Read why it exists, how it works and how it stays free.',
-    keywords: ['about ecomlabel crop', 'vitenest', 'shipping label tool for sellers'],
+      'EcomLabel Crop is a free shipping label crop tool for online sellers in India, made by ViteNest. Read how it works, stays free and keeps PDFs private.',
+    keywords: ['about ecomlabel crop', 'ecomlabel crop', 'vitenest', 'label tool for online sellers'],
     h1: 'About us',
     intro: 'A free label tool for people who sell online.',
     sections: [
@@ -576,11 +719,11 @@ export const PAGES: Page[] = [
     tool: 'none',
     platform: 'auto',
     name: 'Privacy',
-    title: 'Privacy: Your Label PDFs Stay on Your Device',
+    title: 'Privacy Policy: Your Label PDFs Stay on Your Device',
     description:
-      'EcomLabel Crop handles PDFs in your browser and never uploads them. Read what is stored on your device and how ads work.',
-    keywords: ['ecomlabel crop privacy'],
-    h1: 'Privacy',
+      'EcomLabel Crop crops label PDFs in your browser and never uploads them. Read what is stored on your device and how ads, cookies and statistics work.',
+    keywords: ['ecomlabel crop privacy policy', 'private label crop tool'],
+    h1: 'Privacy policy',
     intro: 'Your label PDFs never leave your device.',
     sections: [
       {
@@ -616,10 +759,10 @@ export const PAGES: Page[] = [
     tool: 'none',
     platform: 'auto',
     name: 'Terms and conditions',
-    title: 'Terms and Conditions of EcomLabel Crop',
+    title: 'Terms and Conditions | EcomLabel Crop',
     description:
-      'The rules for using EcomLabel Crop: free use, your files, checking labels before printing, marketplace names, ads and our responsibility.',
-    keywords: ['ecomlabel crop terms', 'terms and conditions'],
+      'Read the terms for using EcomLabel Crop, the free label crop tool: your files, checking labels before printing, marketplace names, ads and responsibility.',
+    keywords: ['ecomlabel crop terms and conditions'],
     h1: 'Terms and conditions',
     intro: 'By using EcomLabel Crop, you agree to these terms.',
     sections: [

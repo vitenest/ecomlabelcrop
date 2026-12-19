@@ -31,6 +31,7 @@ test('every page has its own complete search data', () => {
     }
     const text = (value) => value.replace(/&\w+;/g, '&');
     assert.ok(text(values.title).length <= 60, `${slug}: title is cut off in search results`);
+    assert.ok(text(values.description).length >= 110, `${slug}: description is too short`);
     assert.ok(text(values.description).length <= 160, `${slug}: description is cut off in search results`);
     assert.equal(html.match(/<h1/g).length, 1, slug);
     assert.equal(first(html, /<link rel="canonical" href="(.*?)"/), SITE + slug);
@@ -60,6 +61,9 @@ test('robots, llms.txt and the 404 page are right', () => {
 
 test('the PDF worker is a .js file, because many servers send .mjs with a type browsers refuse', () => {
   const assets = fs.readdirSync(path.join(dist, 'assets'));
-  assert.deepEqual(assets.filter((file) => file.endsWith('.mjs')), []);
+  assert.deepEqual(
+    assets.filter((file) => file.endsWith('.mjs')),
+    [],
+  );
   assert.ok(assets.some((file) => /^pdf\.worker.*\.js$/.test(file)));
 });

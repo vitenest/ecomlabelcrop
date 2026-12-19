@@ -5,6 +5,14 @@ export const SITE = 'https://ecomlabelcrop.com';
 export const NAME = 'EcomLabel Crop';
 const SHARE_IMAGE = `${SITE}/share.png`;
 
+const CROP_FEATURES = [
+  'Crop shipping labels in bulk',
+  'Remove the tax invoice',
+  `Export to ${PRESETS.map((preset) => preset.label).join('; ')}`,
+  'Works in the browser without upload',
+];
+const MERGE_FEATURES = ['Merge label PDFs', 'Change the order', 'Rotate files', 'Works in the browser without upload'];
+
 export const urlOf = (page: Page) => SITE + page.slug;
 
 export function structuredData(page: Page): string {
@@ -15,7 +23,15 @@ export function structuredData(page: Page): string {
     url: 'https://vitenest.com/',
   };
   const graph: object[] = [
-    { '@type': 'WebSite', '@id': `${SITE}/#website`, name: NAME, url: `${SITE}/`, inLanguage: 'en-IN', publisher },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE}/#website`,
+      name: NAME,
+      alternateName: 'EcomLabelCrop',
+      url: `${SITE}/`,
+      inLanguage: 'en-IN',
+      publisher,
+    },
     {
       '@type': 'WebPage',
       '@id': `${urlOf(page)}#page`,
@@ -37,6 +53,9 @@ export function structuredData(page: Page): string {
       operatingSystem: 'Any',
       browserRequirements: 'Requires JavaScript',
       isAccessibleForFree: true,
+      image: SHARE_IMAGE,
+      inLanguage: 'en-IN',
+      featureList: page.tool === 'merge' ? MERGE_FEATURES : CROP_FEATURES,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
       publisher,
     });
@@ -84,6 +103,7 @@ export function headHtml(page: Page): string {
     <meta property="og:image" content="${SHARE_IMAGE}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="${NAME}: crop shipping labels for 4×6 or A4">
     <meta name="twitter:card" content="summary_large_image">
     <script type="application/ld+json" id="structured-data">${structuredData(page)}</script>`;
 }
@@ -120,7 +140,7 @@ export function llms(): string {
   const [home] = PAGES;
   return `# ${NAME}
 
-> Free browser tool that crops marketplace shipping label PDFs for 4×6 inch thermal printers and A4 paper, and removes the tax invoice. Files are never uploaded. A product of ViteNest.
+> Free browser tool that crops marketplace shipping label PDFs for 4×6 inch thermal printers, A6, A5 and A4 paper, and removes the tax invoice. Files are never uploaded. A product of ViteNest.
 
 ## How it works
 
