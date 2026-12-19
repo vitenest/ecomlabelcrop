@@ -84,6 +84,23 @@ export function AdSpace({ place, className = '' }: { place: keyof typeof AD_PLAC
   );
 }
 
+/**
+ * The "Top of the page" ad of ViteNest, which its script places by itself: under the header, else at the start of the
+ * first visible <main> or #content. The header is in a <section> and <main> has no box of its own, so it comes here.
+ */
+export function TopAd({ className = '' }: { className?: string }) {
+  const device = useDevice();
+  const empty = useIsEmpty('top', device);
+  if (!adsEnabled() || adsPreview() || empty) return null;
+  return (
+    <div role="group" aria-label="Advertisement" className={className}>
+      <p className="mb-1 text-center text-[0.6875rem] leading-none">Advertisement</p>
+      {/* React leaves what the script adds in here alone. The key asks for a new ad on another kind of device. */}
+      <div key={device} id="content" className="min-h-[50px] md:min-h-[60px] lg:min-h-[90px] [&>div]:m-0!" />
+    </div>
+  );
+}
+
 /** A tall ad beside the page, only where the screen has room to spare. */
 export function AdRail({ side }: { side: 'left' | 'right' }) {
   const device = useDevice();

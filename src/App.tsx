@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { ArrowDown, Moon, Plus, Sun } from 'lucide-react';
-import { AdRail, AdSpace } from './components/AdSpace';
+import { AdRail, AdSpace, TopAd } from './components/AdSpace';
 import { Cropper } from './components/Cropper';
 import { CropPicture } from './components/CropPicture';
 import { Logo } from './components/Logo';
@@ -93,7 +93,7 @@ function showUpload() {
 function ToolPage({ page, navigate, children, open }: ToolPageProps) {
   return (
     <>
-      <section className="page-start overflow-x-clip bg-hero pb-12">
+      <section className="overflow-x-clip bg-hero pb-12">
         <div className="wrap">
           <div className="mx-auto max-w-2xl pt-10 text-center sm:pt-14">
             <h1 className="display text-[1.75rem] leading-[1.1] text-balance sm:text-4xl">{page.h1}</h1>
@@ -125,7 +125,8 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
             </div>
           )}
 
-          {/* Ads on all sides of the tool: these two, and the rails beside the page. */}
+          {/* Ads on all sides of the tool: these, and the rails beside the page. */}
+          <TopAd className="pt-5" />
           <AdSpace place="above-tool" className="pt-5 [&>p]:text-ink" />
           <div
             id="upload"
@@ -183,14 +184,15 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
         </section>
       )}
 
-      <div className="wrap">
+      {/* ViteNest puts its "After the content" ad at the end of the article. */}
+      <article className="wrap">
         <AdSpace place="before-questions" className="pt-14" />
         <div className="grid gap-x-16 gap-y-12 py-14 lg:grid-cols-2 lg:py-20">
           <Texts page={page} />
           {page.faqs.length > 0 && <Questions page={page} />}
         </div>
         <AdSpace place="page-end" className="pb-14" />
-      </div>
+      </article>
     </>
   );
 }
@@ -295,7 +297,7 @@ export function App({ path: firstPath }: { path: string }) {
 
   return (
     <>
-      {/* In a section, ViteNest does not put its "Top of the page" ad under the header but in <main>. See index.css. */}
+      {/* In a section, ViteNest does not put its "Top of the page" ad under the header. See TopAd. */}
       <section>
         <header role="banner" className="border-b border-line bg-surface">
           <div className="wrap flex items-center justify-between gap-3 py-3 sm:py-4">
@@ -335,46 +337,47 @@ export function App({ path: firstPath }: { path: string }) {
 
       <div className="relative" data-rails={hasRails || undefined}>
         {hasRails && <AdRail side="left" />}
-        <main className="page">
-          <div className="contents">
-            {isTool ? (
-              <ToolPage page={page} navigate={navigate} open={open}>
-                {page.tool === 'crop' ? (
-                  <Cropper
-                    platform={page.platform}
-                    controls={controls}
-                    onAutomatic={() => navigate('/')}
-                    onMerge={() => navigate('/merge-label-pdf')}
-                    onOpen={setOpen}
-                  />
-                ) : (
-                  <Merger onOpen={setOpen} />
-                )}
-              </ToolPage>
-            ) : page ? (
-              <>
-                <div className="page-start bg-hero py-12">
-                  <div className="wrap">
-                    <h1 className="display text-4xl">{page.h1}</h1>
-                    <p className="mt-3 text-lg">{page.intro}</p>
-                  </div>
+        <main className="contents">
+          {isTool ? (
+            <ToolPage page={page} navigate={navigate} open={open}>
+              {page.tool === 'crop' ? (
+                <Cropper
+                  platform={page.platform}
+                  controls={controls}
+                  onAutomatic={() => navigate('/')}
+                  onMerge={() => navigate('/merge-label-pdf')}
+                  onOpen={setOpen}
+                />
+              ) : (
+                <Merger onOpen={setOpen} />
+              )}
+            </ToolPage>
+          ) : page ? (
+            <>
+              <div className="bg-hero py-12">
+                <div className="wrap">
+                  <h1 className="display text-4xl">{page.h1}</h1>
+                  <p className="mt-3 text-lg">{page.intro}</p>
                 </div>
-                <div className="wrap py-14">
-                  <div className="max-w-2xl">
-                    <Texts page={page} />
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="bg-hero px-4 py-28 text-center">
-                <h1 className="display text-4xl">Page not found</h1>
-                <p className="mt-3 text-lg">This address does not exist.</p>
-                <Link to="/" navigate={navigate} className="btn-primary mt-7">
-                  Open the label cropper
-                </Link>
               </div>
-            )}
-          </div>
+              <div className="wrap pt-5">
+                <TopAd />
+              </div>
+              <article className="wrap py-14">
+                <div className="max-w-2xl">
+                  <Texts page={page} />
+                </div>
+              </article>
+            </>
+          ) : (
+            <div className="bg-hero px-4 py-28 text-center">
+              <h1 className="display text-4xl">Page not found</h1>
+              <p className="mt-3 text-lg">This address does not exist.</p>
+              <Link to="/" navigate={navigate} className="btn-primary mt-7">
+                Open the label cropper
+              </Link>
+            </div>
+          )}
         </main>
         {hasRails && <AdRail side="right" />}
       </div>

@@ -77,22 +77,6 @@
   [data-rails] .wrap {
     @apply wide:max-w-[min(72rem,calc(100vw-26rem))];
   }
-  /* ViteNest adds its "Top of the page" ad as the first thing in here. It is shown below the tool instead. */
-  .page {
-    @apply flex flex-col;
-  }
-  .page > .contents > * {
-    order: 2;
-  }
-  .page > .contents > .page-start {
-    order: 0;
-  }
-  .page > [data-vitenest-filled] {
-    order: 1;
-  }
-  .page > .contents ~ [data-vitenest-filled] {
-    order: 3;
-  }
   .display {
     font-stretch: 118%;
     font-weight: 780;
