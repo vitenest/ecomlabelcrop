@@ -304,23 +304,15 @@ export function App({ path: firstPath }: { path: string }) {
             <Link to="/" navigate={navigate} className="flex shrink-0">
               <Logo />
             </Link>
-            <nav aria-label="Tools" className="flex items-center max-sm:-mr-2 sm:gap-1">
-              <Link
-                to="/"
-                navigate={navigate}
-                current={page?.tool === 'crop'}
-                className="nav-link max-sm:px-2 max-sm:text-sm"
-              >
-                Crop
-              </Link>
-              <Link
-                to="/merge-label-pdf"
-                navigate={navigate}
-                current={page?.tool === 'merge'}
-                className="nav-link max-sm:px-2 max-sm:text-sm"
-              >
-                Merge
-              </Link>
+            <div className="flex items-center gap-1 max-sm:-mr-2 sm:gap-3">
+              <nav aria-label="Tools" className="grid grid-cols-2 rounded-lg bg-well p-1">
+                <Link to="/" navigate={navigate} current={page?.tool === 'crop'} className="nav-link">
+                  Crop
+                </Link>
+                <Link to="/merge-label-pdf" navigate={navigate} current={page?.tool === 'merge'} className="nav-link">
+                  Merge
+                </Link>
+              </nav>
               <button
                 type="button"
                 className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-ink/10"
@@ -330,7 +322,7 @@ export function App({ path: firstPath }: { path: string }) {
                 <Moon className="size-5 dark:hidden" />
                 <Sun className="hidden size-5 dark:block" />
               </button>
-            </nav>
+            </div>
           </div>
         </header>
       </section>
