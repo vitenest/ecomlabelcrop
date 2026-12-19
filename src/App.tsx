@@ -1,12 +1,16 @@
-import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { LockKeyhole, Moon, Plus, Sun } from 'lucide-react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Moon, Plus, Sun } from 'lucide-react';
 import { AdRail, AdSpace } from './components/AdSpace';
 import { Cropper } from './components/Cropper';
+import { CropPicture } from './components/CropPicture';
+import { Logo } from './components/Logo';
 import { MarketIcon } from './components/MarketIcon';
 import { Merger } from './components/Merger';
+import { PaperIcon } from './components/PaperIcon';
 import { adsEnabled, loadAds } from './lib/ads';
 import { loadGtm } from './lib/gtm';
 import { PAGES, cropPages, pageAt, type Page } from './lib/pages';
+import { PRESETS } from './lib/platforms';
 import { updateHead } from './lib/seo';
 import { registerTools, type CropControls } from './lib/webmcp';
 
@@ -42,99 +46,194 @@ function Link({ to, navigate, className, current, children }: LinkProps) {
   );
 }
 
-function Article({ page }: { page: Page }) {
-  const isTool = page.tool !== 'none';
+function Texts({ page }: { page: Page }) {
   return (
-    <article className="mx-auto max-w-[45.5rem]">
-      {page.steps && (
-        <section>
-          <h2 className="heading">{page.steps.heading}</h2>
-          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted marker:text-ink">
-            {page.steps.items.map((step) => (
-              <li key={step} className="pl-1.5">
-                {step}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-      {isTool && <AdSpace place="in-content" className="mt-10" />}
+    <div className="space-y-10">
       {page.sections.map((section) => (
-        <Fragment key={section.heading}>
-          <section className={isTool ? 'mt-10' : 'mt-8'}>
-            <h2 className="heading">{section.heading}</h2>
-            {section.paragraphs.map((text) => (
-              <p key={text} className="mt-3 text-muted">
-                {text}
-              </p>
-            ))}
-          </section>
-        </Fragment>
+        <section key={section.heading}>
+          <h2 className="heading">{section.heading}</h2>
+          {section.paragraphs.map((text) => (
+            <p key={text} className="mt-3 text-muted">
+              {text}
+            </p>
+          ))}
+        </section>
       ))}
-      {page.faqs.length > 0 && (
-        <>
-          <AdSpace place="questions" className="mt-10" />
-          <section className="mt-10">
-            <h2 className="heading">Common questions</h2>
-            <div className="mt-3 divide-y divide-line border-y border-line">
-              {page.faqs.map(({ q, a }) => (
-                <details key={q} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 [&::-webkit-details-marker]:hidden">
-                    <h3 className="font-medium">{q}</h3>
-                    <Plus className="size-4 shrink-0 text-muted transition-transform group-open:rotate-45" />
-                  </summary>
-                  <p className="pr-8 pb-4 text-muted">{a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-        </>
-      )}
-    </article>
+    </div>
   );
 }
 
-function ToolPage({ page, navigate, children }: { page: Page; navigate: Navigate; children: ReactNode }) {
+function Questions({ page }: { page: Page }) {
+  return (
+    <section>
+      <h2 className="heading">Common questions</h2>
+      <div className="mt-4 border-t-2 border-ink">
+        {page.faqs.map(({ q, a }, i) => (
+          <details key={q} className="group border-b border-line" open={i === 0}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+              <h3 className="font-semibold">{q}</h3>
+              <Plus className="size-5 shrink-0 transition-transform group-open:rotate-45" />
+            </summary>
+            <p className="pr-9 pb-5 text-muted">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ToolPage({ page, navigate, children, open }: ToolPageProps) {
   return (
     <>
-      <AdSpace place="top" className="pt-5" />
-      <div className="pt-8 pb-5 text-center sm:pt-10">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-[1.75rem]">{page.h1}</h1>
-        <p className="mt-1 text-muted text-pretty">{page.intro}</p>
+      <section className="overflow-x-clip bg-hero pb-12">
+        <div className="wrap">
+          <div className="mx-auto max-w-2xl pt-2 text-center sm:pt-4">
+            <h1 className="display text-[1.75rem] leading-[1.1] text-balance sm:text-4xl">{page.h1}</h1>
+            <p className="mt-2.5 text-lg leading-snug text-balance">{page.intro}</p>
+          </div>
+          {page.tool === 'crop' && (
+            <nav
+              aria-label="Marketplaces"
+              className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-auto lg:max-w-3xl lg:flex-wrap lg:justify-center lg:px-0"
+            >
+              {cropPages.map((item) => (
+                <Link key={item.slug} to={item.slug} navigate={navigate} current={item === page} className="chip">
+                  <MarketIcon id={item.platform} className="size-6" />
+                  {item.name}
+                </Link>
+              ))}
+            </nav>
+          )}
+
+          {/* Ads on all sides of the tool: these two, and the rails beside the page. */}
+          <AdSpace place="top" className="pt-5 [&>p]:text-ink" />
+          <div className={open ? 'mt-6 rounded-xl bg-surface p-4 sm:p-6' : 'mt-5'}>{children}</div>
+          <AdSpace place="below-tool" className="pt-8 [&>p]:text-ink" />
+        </div>
+      </section>
+
+      <div className="wrap">
+        {page.steps && (
+          <section className="grid items-center gap-x-14 gap-y-8 py-14 lg:grid-cols-2 lg:py-20">
+            <CropPicture className="mx-auto w-full max-w-md" />
+            <div>
+              <h2 className="heading">{page.steps.heading}</h2>
+              <ol className="mt-5 space-y-5">
+                {page.steps.items.map((step, i) => (
+                  <li key={step} className="flex gap-4">
+                    <span className="display flex size-9 shrink-0 items-center justify-center rounded-sm bg-brand text-lg text-[#111]">
+                      {i + 1}
+                    </span>
+                    <span className="pt-1">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
+        <AdSpace place="in-content" className="pb-14" />
       </div>
 
       {page.tool === 'crop' && (
-        <nav
-          aria-label="Marketplaces"
-          className="no-scrollbar -mx-4 mb-4 flex gap-0.5 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:justify-center lg:px-0"
-        >
-          {cropPages.map((item) => (
-            <Link key={item.slug} to={item.slug} navigate={navigate} current={item === page} className="chip">
-              <MarketIcon id={item.platform} className="size-5" />
-              {item.name}
-            </Link>
-          ))}
-        </nav>
+        <section className="bg-well py-14 lg:py-16">
+          <div className="wrap">
+            <h2 className="heading text-center">Print on 4×6 or A4</h2>
+            <ul className="mt-9 grid grid-cols-3 gap-4">
+              {PRESETS.map((item) => (
+                <li key={item.id} className="flex flex-col items-center text-center">
+                  <span className="flex h-26 items-end sm:h-36">
+                    <span className="contents sm:hidden">
+                      <PaperIcon preset={item.id} scale={3} />
+                    </span>
+                    <span className="hidden sm:contents">
+                      <PaperIcon preset={item.id} scale={4.6} />
+                    </span>
+                  </span>
+                  <span className="display mt-5 text-lg leading-tight">{item.label}</span>
+                  <span className="mt-1 text-sm text-muted">{item.hint}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       )}
 
-      {children}
-
-      <p className="mt-4 text-center text-sm text-balance text-muted">
-        <LockKeyhole className="mr-1.5 inline size-4 align-[-0.1875rem]" />
-        Runs on your device. Your PDFs are never uploaded or stored.
-      </p>
-
-      <AdSpace place="below-tool" className="mt-10" />
-      <div className="mt-14">
-        <Article page={page} />
+      <div className="wrap">
+        <AdSpace place="questions" className="pt-14" />
+        <div className="grid gap-x-16 gap-y-12 py-14 lg:grid-cols-2 lg:py-20">
+          <Texts page={page} />
+          {page.faqs.length > 0 && <Questions page={page} />}
+        </div>
+        <AdSpace place="footer" className="pb-14" />
       </div>
-      <AdSpace place="footer" className="mt-14" />
     </>
+  );
+}
+
+interface ToolPageProps {
+  page: Page;
+  navigate: Navigate;
+  children: ReactNode;
+  open: boolean;
+}
+
+function Footer({ navigate }: { navigate: Navigate }) {
+  const others = PAGES.filter((item) => item.tool !== 'crop');
+  return (
+    <footer className="border-t-8 border-brand bg-[#111] text-white">
+      <div className="wrap grid gap-x-16 gap-y-10 py-14 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div>
+          <Link to="/" navigate={navigate} className="inline-block">
+            <Logo large />
+          </Link>
+          <p className="mt-5 max-w-sm text-lg leading-snug text-white/70">
+            Your PDFs are cropped on your own device. Nothing is uploaded or stored.
+          </p>
+        </div>
+        <nav aria-label="All pages" className="grid grid-cols-2 gap-x-10 sm:grid-cols-3">
+          <ul className="col-span-2 sm:columns-2 sm:gap-x-10 max-sm:columns-2">
+            {cropPages.map((item) => (
+              <li key={item.slug}>
+                <Link to={item.slug} navigate={navigate} className="foot-link">
+                  {item.slug === '/' ? 'Label cropper' : `${item.name} label crop`}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="max-sm:col-span-2 max-sm:columns-2">
+            {others.map((item) => (
+              <li key={item.slug}>
+                <Link to={item.slug} navigate={navigate} className="foot-link">
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <div className="wrap">
+        <div className="flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-white/20 py-6 text-sm text-white/70">
+          <p>
+            © {new Date().getFullYear()} EcomLabel Crop. A product of{' '}
+            <a href="https://vitenest.com/" target="_blank" rel="noopener" className="credit">
+              ViteNest
+            </a>
+            . Developed by{' '}
+            <a href="https://viterank.com/" target="_blank" rel="noopener" className="credit">
+              ViteRank
+            </a>
+            .
+          </p>
+          <p>Not connected to the marketplaces named here.</p>
+        </div>
+      </div>
+    </footer>
   );
 }
 
 export function App({ path: firstPath }: { path: string }) {
   const [path, setPath] = useState(firstPath);
+  const [open, setOpen] = useState(false);
   const controls = useRef<CropControls | null>(null);
   const page = pageAt(path);
 
@@ -165,99 +264,85 @@ export function App({ path: firstPath }: { path: string }) {
 
   return (
     <>
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-14 max-w-[67.5rem] items-center justify-between px-4 sm:px-6 wide:px-0">
-          <Link to="/" navigate={navigate} className="inline-flex items-center gap-2.5 font-semibold tracking-tight">
-            <img src="/favicon.svg" alt="" width="26" height="26" />
-            EcomLabel Crop
+      <header className="bg-hero">
+        <div className="wrap flex items-center justify-between gap-3 py-4 sm:py-5">
+          <Link to="/" navigate={navigate} className="shrink-0">
+            <Logo />
           </Link>
-          <nav aria-label="Tools" className="flex items-center gap-5 text-sm font-medium">
-            <Link to="/" navigate={navigate} current={page?.tool === 'crop'} className="nav-link">
+          <nav aria-label="Tools" className="flex items-center max-sm:-mr-2 sm:gap-1">
+            <Link
+              to="/"
+              navigate={navigate}
+              current={page?.tool === 'crop'}
+              className="nav-link max-sm:px-2.5 max-sm:text-sm"
+            >
               Crop
             </Link>
-            <Link to="/merge-label-pdf" navigate={navigate} current={page?.tool === 'merge'} className="nav-link">
+            <Link
+              to="/merge-label-pdf"
+              navigate={navigate}
+              current={page?.tool === 'merge'}
+              className="nav-link max-sm:px-2.5 max-sm:text-sm"
+            >
               Merge
             </Link>
             <button
               type="button"
-              className="btn-icon -mr-2"
+              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-ink/10"
               aria-label="Switch between light and dark"
               onClick={toggleTheme}
             >
-              <Moon className="size-4 dark:hidden" />
-              <Sun className="hidden size-4 dark:block" />
+              <Moon className="size-5 dark:hidden" />
+              <Sun className="hidden size-5 dark:block" />
             </button>
           </nav>
         </div>
       </header>
 
-      <div
-        className={`mx-auto px-4 pb-16 sm:px-6 ${hasRails ? 'wide:grid wide:max-w-[94rem] wide:grid-cols-[10rem_minmax(0,1fr)_10rem] wide:gap-8' : ''}`}
-      >
-        {hasRails && (
-          <div className="pt-5">
-            <AdRail side="left" />
-          </div>
-        )}
-        <main className="mx-auto w-full max-w-[67.5rem] min-w-0">
+      <div className="relative" data-rails={hasRails || undefined}>
+        {hasRails && <AdRail side="left" />}
+        <main>
           {isTool ? (
-            <ToolPage page={page} navigate={navigate}>
+            <ToolPage page={page} navigate={navigate} open={open}>
               {page.tool === 'crop' ? (
-                <Cropper platform={page.platform} controls={controls} onAutomatic={() => navigate('/')} />
+                <Cropper
+                  platform={page.platform}
+                  controls={controls}
+                  onAutomatic={() => navigate('/')}
+                  onOpen={setOpen}
+                />
               ) : (
-                <Merger />
+                <Merger onOpen={setOpen} />
               )}
             </ToolPage>
           ) : page ? (
-            <div className="pt-10">
-              <div className="mx-auto max-w-[45.5rem]">
-                <h1 className="text-[1.75rem] font-semibold tracking-tight">{page.h1}</h1>
-                <p className="mt-1 text-muted">{page.intro}</p>
+            <>
+              <div className="bg-hero pt-6 pb-12">
+                <div className="wrap">
+                  <h1 className="display text-4xl">{page.h1}</h1>
+                  <p className="mt-3 text-lg">{page.intro}</p>
+                </div>
               </div>
-              <Article page={page} />
-            </div>
+              <div className="wrap py-14">
+                <div className="max-w-2xl">
+                  <Texts page={page} />
+                </div>
+              </div>
+            </>
           ) : (
-            <div className="py-28 text-center">
-              <h1 className="text-[1.75rem] font-semibold tracking-tight">Page not found</h1>
-              <p className="mt-2 text-muted">This address does not exist.</p>
-              <Link to="/" navigate={navigate} className="btn-primary mt-6">
+            <div className="bg-hero px-4 py-28 text-center">
+              <h1 className="display text-4xl">Page not found</h1>
+              <p className="mt-3 text-lg">This address does not exist.</p>
+              <Link to="/" navigate={navigate} className="btn-primary mt-7">
                 Open the label cropper
               </Link>
             </div>
           )}
         </main>
-        {hasRails && (
-          <div className="pt-5">
-            <AdRail side="right" />
-          </div>
-        )}
+        {hasRails && <AdRail side="right" />}
       </div>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto max-w-[67.5rem] px-4 py-8 text-sm text-muted sm:px-6 wide:px-0">
-          <nav aria-label="All pages" className="flex flex-wrap gap-x-5">
-            {PAGES.map((item) => (
-              <Link key={item.slug} to={item.slug} navigate={navigate} className="nav-link">
-                {item.slug === '/' ? 'Label cropper' : item.tool === 'crop' ? `${item.name} label crop` : item.name}
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-5 flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-line pt-5">
-            <p>
-              © {new Date().getFullYear()} EcomLabel Crop. A product of{' '}
-              <a href="https://vitenest.com/" target="_blank" rel="noopener" className="credit">
-                ViteNest
-              </a>
-              . Developed by{' '}
-              <a href="https://viterank.com/" target="_blank" rel="noopener" className="credit">
-                ViteRank
-              </a>
-              .
-            </p>
-            <p>Not connected to the marketplaces named here.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer navigate={navigate} />
     </>
   );
 }

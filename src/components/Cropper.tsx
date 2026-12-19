@@ -21,9 +21,11 @@ interface CropperProps {
   platform: PlatformId;
   controls: RefObject<CropControls | null>;
   onAutomatic: () => void;
+  /** Files are open, so the tool needs the full width. */
+  onOpen: (open: boolean) => void;
 }
 
-export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
+export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProps) {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [files, setFiles] = useState<LabelFile[]>([]);
   const [index, setIndex] = useState(0);
@@ -184,6 +186,12 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
     };
   });
 
+  const isOpen = Boolean(active);
+  useEffect(() => {
+    onOpen(isOpen);
+    return () => onOpen(false);
+  }, [isOpen, onOpen]);
+
   const problems = errors.length > 0 && (
     <ul role="alert" className="mb-4 space-y-1 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
       {errors.map((error) => (
@@ -199,8 +207,11 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
         {/* Fetches the PDF tools when the user is about to need them. */}
         <div onPointerEnter={() => void loadEngine().catch(() => {})}>
           <EmptyState
-            title="or drop them here, as many as you like"
-            picture
+            from={platform === 'auto' || platform === 'custom' ? 'Any marketplace' : PLATFORM_LABELS[platform]}
+            fromHint="A4 PDF with invoice"
+            to="Your printer"
+            toHint="4×6 or A4 labels"
+            cutsInvoice
             busy={preparing || undefined}
             onFiles={addFiles}
           />
@@ -212,180 +223,182 @@ export function Cropper({ platform, controls, onAutomatic }: CropperProps) {
   return (
     <DropArea onFiles={addFiles}>
       {problems}
-      <div className="grid gap-x-5 gap-y-8 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_18.75rem]">
-        <section aria-label="Original page">
-          <div className="mb-2 flex h-9 items-center justify-between gap-2 text-sm">
-            <h2 className="font-semibold">Original</h2>
-            <div className="-mr-2 flex items-center">
-              <button
-                type="button"
-                className="btn-icon"
-                aria-label="Previous page"
-                disabled={index <= 0}
-                onClick={() => setIndex(index - 1)}
-              >
-                <ChevronLeft className="size-4" />
-              </button>
-              <span className="text-muted tabular-nums">
-                {pages.indexOf(active) + 1} / {pages.length}
-              </span>
-              <button
-                type="button"
-                className="btn-icon"
-                aria-label="Next page"
-                disabled={index >= pages.length - 1}
-                onClick={() => setIndex(index + 1)}
-              >
-                <ChevronRight className="size-4" />
-              </button>
-            </div>
-          </div>
-          <div className="rounded-xl bg-well p-4">
-            <div className="relative mx-auto max-w-md">
-              <canvas
-                ref={pageCanvas}
-                className="block w-full bg-white"
-                aria-label={`Page ${active.page} of ${active.file.name}`}
-                role="img"
-              />
-              {crop?.kind === 'label' && <CropFrame box={crop.box} onChange={manualBox ? setManualBox : undefined} />}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn-quiet mt-2"
-            onClick={() => {
-              if (!manualBox) setManualBox(crop?.kind === 'label' ? crop.box : START_BOX);
-              else if (platform === 'custom') onAutomatic();
-              else setManualBox(null);
-            }}
-          >
-            <Crop className="size-4" />
-            {manualBox ? 'Use automatic crop' : 'Adjust crop'}
-          </button>
-          {manualBox && <p className="text-sm text-muted">Drag the frame. It is used for every page.</p>}
-        </section>
-
-        <section aria-label="Print preview">
-          <h2 className="mb-2 flex h-9 items-center text-sm font-semibold">Print preview</h2>
-          <div className="rounded-xl bg-well p-4">
-            <canvas
-              ref={printCanvas}
-              role="img"
-              aria-label="The first sheet as it will print"
-              className={`mx-auto w-full max-w-80 bg-white ${printIndex < 0 ? 'hidden' : 'block'}`}
-            />
-            {printIndex < 0 && (
-              <p className="px-4 py-16 text-center text-sm text-muted">
-                {crop?.kind === 'blank'
-                  ? 'This page is empty, so it is left out.'
-                  : 'This page is an invoice, so it is left out.'}
-              </p>
-            )}
-          </div>
-        </section>
-
-        <div className="mx-auto w-full max-w-md md:max-lg:col-span-2 lg:max-w-none">
-          <fieldset>
-            <legend className="mb-2 flex h-9 items-center text-sm font-semibold">Paper</legend>
-            <div className="grid grid-cols-3 gap-1 rounded-xl bg-well p-1">
-              {PRESETS.map((item) => (
-                <label
-                  key={item.id}
-                  className="flex cursor-pointer flex-col items-center justify-end gap-2 rounded-lg px-1 pt-3 pb-2 text-center text-sm leading-tight font-medium text-muted transition-colors hover:text-ink has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-ink"
+      <div className="@container">
+        <div className="grid gap-x-6 gap-y-8 @xl:grid-cols-[minmax(0,1fr)_18.75rem] @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_18.75rem]">
+          <section aria-label="Original page">
+            <div className="mb-2 flex h-9 items-center justify-between gap-2 text-sm">
+              <h2 className="font-semibold">Original</h2>
+              <div className="-mr-2 flex items-center">
+                <button
+                  type="button"
+                  className="btn-icon"
+                  aria-label="Previous page"
+                  disabled={index <= 0}
+                  onClick={() => setIndex(index - 1)}
                 >
-                  <input
-                    type="radio"
-                    name="paper"
-                    className="sr-only"
-                    checked={preset === item.id}
-                    onChange={() => setPreset(item.id)}
-                  />
-                  <PaperIcon preset={item.id} />
-                  {item.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="mt-4 flex items-center justify-between gap-3 text-sm">
-            <label className={`flex min-h-11 items-center gap-2 ${manualBox ? 'opacity-50' : 'cursor-pointer'}`}>
-              <input
-                type="checkbox"
-                className="size-4 accent-accent"
-                checked={removeInvoice}
-                disabled={Boolean(manualBox)}
-                onChange={(e) => setRemoveInvoice(e.target.checked)}
-              />
-              Remove invoice
-            </label>
-            <button
-              type="button"
-              className="btn-quiet"
-              onClick={() => setRotation(((rotation + 90) % 360) as Rotation)}
-            >
-              <RotateCw className="size-4" />
-              Turn
-            </button>
-          </div>
-          <label className="mt-1 flex items-center gap-3 text-sm">
-            Margin
-            <input
-              type="range"
-              min={0}
-              max={20}
-              value={margin}
-              className="min-w-0 flex-1 accent-accent"
-              onChange={(e) => setMargin(Number(e.target.value))}
-            />
-            <span className="w-12 text-right text-muted tabular-nums">{(margin * 0.3528).toFixed(1)} mm</span>
-          </label>
-
-          <ul className="mt-4 max-h-36 overflow-y-auto border-t border-line pt-2 text-sm">
-            {files.map((file) => (
-              <li key={file.id} className="flex items-center gap-2">
-                {file.platform ? (
-                  <span title={PLATFORM_LABELS[file.platform]}>
-                    <MarketIcon id={file.platform} className="size-5" />
-                    <span className="sr-only">{PLATFORM_LABELS[file.platform]}</span>
-                  </span>
-                ) : (
-                  <FileText className="size-5 text-muted" />
-                )}
-                <span className="min-w-0 flex-1 truncate" title={file.name}>
-                  {file.name}
+                  <ChevronLeft className="size-4" />
+                </button>
+                <span className="text-muted tabular-nums">
+                  {pages.indexOf(active) + 1} / {pages.length}
                 </span>
                 <button
                   type="button"
                   className="btn-icon"
-                  aria-label={`Remove ${file.name}`}
-                  disabled={Boolean(busy)}
-                  onClick={() => removeFile(file)}
+                  aria-label="Next page"
+                  disabled={index >= pages.length - 1}
+                  onClick={() => setIndex(index + 1)}
                 >
-                  <X className="size-4" />
+                  <ChevronRight className="size-4" />
                 </button>
-              </li>
-            ))}
-          </ul>
-          <FilePicker className="btn-quiet" disabled={Boolean(busy)} onFiles={addFiles}>
-            <Plus className="size-4" />
-            Add more PDFs
-          </FilePicker>
+              </div>
+            </div>
+            <div className="rounded-xl bg-well p-4">
+              <div className="relative mx-auto max-w-md">
+                <canvas
+                  ref={pageCanvas}
+                  className="block w-full bg-white"
+                  aria-label={`Page ${active.page} of ${active.file.name}`}
+                  role="img"
+                />
+                {crop?.kind === 'label' && <CropFrame box={crop.box} onChange={manualBox ? setManualBox : undefined} />}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn-quiet mt-2"
+              onClick={() => {
+                if (!manualBox) setManualBox(crop?.kind === 'label' ? crop.box : START_BOX);
+                else if (platform === 'custom') onAutomatic();
+                else setManualBox(null);
+              }}
+            >
+              <Crop className="size-4" />
+              {manualBox ? 'Use automatic crop' : 'Adjust crop'}
+            </button>
+            {manualBox && <p className="text-sm text-muted">Drag the frame. It is used for every page.</p>}
+          </section>
 
-          <AdSpace place="above-download" className="mt-5" />
-          <button
-            type="button"
-            className="btn-primary mt-6 w-full"
-            disabled={Boolean(busy) || !labels.length}
-            onClick={openSheet}
-          >
-            {busy ? <Loader2 className="size-5 animate-spin" /> : <Download className="size-5" />}
-            {busy || `Download ${count(labels.length, 'label')}`}
-          </button>
-          <p role="status" className="mt-2 min-h-6 text-center text-sm text-muted">
-            {saved || (leftOut > 0 && `${count(leftOut, 'invoice or empty page')} left out`)}
-          </p>
-          <AdSpace place="below-download" className="mt-6" />
+          <section aria-label="Print preview">
+            <h2 className="mb-2 flex h-9 items-center text-sm font-semibold">Print preview</h2>
+            <div className="rounded-xl bg-well p-4">
+              <canvas
+                ref={printCanvas}
+                role="img"
+                aria-label="The first sheet as it will print"
+                className={`mx-auto w-full max-w-80 bg-white ${printIndex < 0 ? 'hidden' : 'block'}`}
+              />
+              {printIndex < 0 && (
+                <p className="px-4 py-16 text-center text-sm text-muted">
+                  {crop?.kind === 'blank'
+                    ? 'This page is empty, so it is left out.'
+                    : 'This page is an invoice, so it is left out.'}
+                </p>
+              )}
+            </div>
+          </section>
+
+          <div className="mx-auto w-full max-w-md @xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @4xl:col-start-3 @4xl:row-span-1">
+            <fieldset>
+              <legend className="mb-2 flex h-9 items-center text-sm font-semibold">Paper</legend>
+              <div className="grid grid-cols-3 gap-1 rounded-xl bg-well p-1">
+                {PRESETS.map((item) => (
+                  <label
+                    key={item.id}
+                    className="flex cursor-pointer flex-col items-center justify-end gap-2 rounded-lg px-1 pt-3 pb-2 text-center text-sm leading-tight font-medium text-muted transition-colors hover:text-ink has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-ink"
+                  >
+                    <input
+                      type="radio"
+                      name="paper"
+                      className="sr-only"
+                      checked={preset === item.id}
+                      onChange={() => setPreset(item.id)}
+                    />
+                    <PaperIcon preset={item.id} />
+                    {item.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+              <label className={`flex min-h-11 items-center gap-2 ${manualBox ? 'opacity-50' : 'cursor-pointer'}`}>
+                <input
+                  type="checkbox"
+                  className="size-4 accent-accent"
+                  checked={removeInvoice}
+                  disabled={Boolean(manualBox)}
+                  onChange={(e) => setRemoveInvoice(e.target.checked)}
+                />
+                Remove invoice
+              </label>
+              <button
+                type="button"
+                className="btn-quiet"
+                onClick={() => setRotation(((rotation + 90) % 360) as Rotation)}
+              >
+                <RotateCw className="size-4" />
+                Turn
+              </button>
+            </div>
+            <label className="mt-1 flex items-center gap-3 text-sm">
+              Margin
+              <input
+                type="range"
+                min={0}
+                max={20}
+                value={margin}
+                className="min-w-0 flex-1 accent-accent"
+                onChange={(e) => setMargin(Number(e.target.value))}
+              />
+              <span className="w-12 text-right text-muted tabular-nums">{(margin * 0.3528).toFixed(1)} mm</span>
+            </label>
+
+            <ul className="mt-4 max-h-36 overflow-y-auto border-t border-line pt-2 text-sm">
+              {files.map((file) => (
+                <li key={file.id} className="flex items-center gap-2">
+                  {file.platform ? (
+                    <span title={PLATFORM_LABELS[file.platform]}>
+                      <MarketIcon id={file.platform} className="size-5" />
+                      <span className="sr-only">{PLATFORM_LABELS[file.platform]}</span>
+                    </span>
+                  ) : (
+                    <FileText className="size-5 text-muted" />
+                  )}
+                  <span className="min-w-0 flex-1 truncate" title={file.name}>
+                    {file.name}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    aria-label={`Remove ${file.name}`}
+                    disabled={Boolean(busy)}
+                    onClick={() => removeFile(file)}
+                  >
+                    <X className="size-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <FilePicker className="btn-quiet" disabled={Boolean(busy)} onFiles={addFiles}>
+              <Plus className="size-4" />
+              Add more PDFs
+            </FilePicker>
+
+            <AdSpace place="above-download" className="mt-5" />
+            <button
+              type="button"
+              className="btn-primary mt-6 w-full"
+              disabled={Boolean(busy) || !labels.length}
+              onClick={openSheet}
+            >
+              {busy ? <Loader2 className="size-5 animate-spin" /> : <Download className="size-5" />}
+              {busy || `Download ${count(labels.length, 'label')}`}
+            </button>
+            <p role="status" className="mt-2 min-h-6 text-center text-sm text-muted">
+              {saved || (leftOut > 0 && `${count(leftOut, 'invoice or empty page')} left out`)}
+            </p>
+            <AdSpace place="below-download" className="mt-6" />
+          </div>
         </div>
       </div>
       {job && <DownloadSheet job={job} onClose={() => setJob(null)} />}

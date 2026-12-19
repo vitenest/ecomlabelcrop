@@ -68,13 +68,15 @@ export function AdSpace({ place, className = '' }: { place: keyof typeof AD_PLAC
 
 /** A tall ad beside the page, only where the screen has room to spare. */
 export function AdRail({ side }: { side: keyof typeof AD_RAILS }) {
-  const isWide = useMedia('(min-width: 1400px)');
+  const isWide = useMedia('(min-width: 1200px)');
   const [empty, setEmpty] = useState(false);
   return (
-    <div className="hidden w-40 wide:block">
+    <div
+      className={`absolute inset-y-0 hidden w-40 pt-6 wide:block ${side === 'left' ? 'left-[max(1.5rem,calc(50%-48rem))]' : 'right-[max(1.5rem,calc(50%-48rem))]'}`}
+    >
       {isWide && (
         <aside aria-label="Advertisement" className={`sticky top-6 ${empty ? 'invisible' : ''}`}>
-          <p className="mb-1 text-center text-[0.6875rem] leading-none text-muted">Advertisement</p>
+          <p className="mb-1 text-center text-[0.6875rem] leading-none text-ink">Advertisement</p>
           <Unit {...AD_RAILS[side]} onEmpty={setEmpty} />
         </aside>
       )}

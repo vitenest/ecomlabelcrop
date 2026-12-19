@@ -23,21 +23,36 @@ const LABELS: Record<PresetId, { width: number; height: number; cells: [number, 
 };
 
 /** A small sheet that shows how the labels are laid out. */
-export function PaperIcon({ preset }: { preset: PresetId }) {
+export function PaperIcon({ preset, scale = 1 }: { preset: PresetId; scale?: number }) {
   const { width, height, cells } = LABELS[preset];
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="mx-1 shrink-0" aria-hidden="true">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      width={width * scale}
+      height={height * scale}
+      className="mx-1 shrink-0"
+      aria-hidden="true"
+    >
       <rect
         x=".75"
         y=".75"
         width={width - 1.5}
         height={height - 1.5}
         rx="2.500"
-        className="fill-surface stroke-muted"
-        strokeWidth="1.500"
+        className="fill-white stroke-[#111]"
+        strokeWidth={scale > 1 ? 0.6 : 1.5}
       />
       {cells.map(([x, y, w, h]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx="1" className="fill-accent" />
+        <rect
+          key={`${x}-${y}`}
+          x={x}
+          y={y}
+          width={w}
+          height={h}
+          rx=".5"
+          className="fill-brand stroke-[#111]"
+          strokeWidth={scale > 1 ? 0.4 : 0.75}
+        />
       ))}
     </svg>
   );

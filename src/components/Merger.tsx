@@ -1,14 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Download, Plus, RotateCw, X } from 'lucide-react';
 import { AdSpace } from './AdSpace';
 import { DownloadSheet, type DownloadJob } from './DownloadSheet';
 import { DropArea, EmptyState, FilePicker, isPdf } from './DropZone';
 import type { MergeItem, Rotation } from '../lib/pdf';
 
-export function Merger() {
+export function Merger({ onOpen }: { onOpen: (open: boolean) => void }) {
   const [items, setItems] = useState<MergeItem[]>([]);
   const [job, setJob] = useState<DownloadJob | null>(null);
   const [error, setError] = useState('');
+
+  const isOpen = items.length > 0;
+  useEffect(() => {
+    onOpen(isOpen);
+    return () => onOpen(false);
+  }, [isOpen, onOpen]);
 
   function change(next: MergeItem[]) {
     setItems(next);
@@ -49,7 +55,7 @@ export function Merger() {
     return (
       <DropArea onFiles={addFiles}>
         {problem}
-        <EmptyState title="or drop two or more files here" onFiles={addFiles} />
+        <EmptyState from="Many PDFs" fromHint="In any order" to="One PDF" toHint="Ready to print" onFiles={addFiles} />
       </DropArea>
     );
   }

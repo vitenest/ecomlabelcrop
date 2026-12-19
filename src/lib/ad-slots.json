@@ -1,7 +1,7 @@
 {
   "places": {
     "top": {
-      "where": "Above the heading",
+      "where": "Above the tool",
       "phone": {
         "slot": "top-phone",
         "width": 320,
@@ -53,7 +53,7 @@
       }
     },
     "below-tool": {
-      "where": "Under the tool",
+      "where": "Below the tool",
       "phone": {
         "slot": "below-tool-phone",
         "width": 320,
@@ -107,13 +107,13 @@
   },
   "rails": {
     "left": {
-      "where": "Left of the page",
+      "where": "Left of the tool",
       "slot": "left-rail",
       "width": 160,
       "height": 600
     },
     "right": {
-      "where": "Right of the page",
+      "where": "Right of the tool",
       "slot": "right-rail",
       "width": 160,
       "height": 600

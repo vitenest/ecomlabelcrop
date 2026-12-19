@@ -27,17 +27,17 @@ const escapeHtml = (value) =>
 const STYLE = `
 :root{color-scheme:light}*{box-sizing:border-box}
 body{margin:0;background:#fff;color:#171717;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{border-bottom:1px solid #e6e6e6}header div{display:flex;align-items:center;gap:10px;height:56px}
+header{background:#ffd21f}header div{display:flex;align-items:center;gap:10px;height:80px}
 header div,main{max-width:720px;margin:0 auto;padding-left:16px;padding-right:16px}
-header a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:600}header form{margin-left:auto}
+header a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:800;font-size:20px}header form{margin-left:auto}
 main{padding-top:40px;padding-bottom:64px}main.narrow{max-width:392px}
 h1{font-size:24px;line-height:1.3;margin:0 0 24px}h2{font-size:18px;margin:48px 0 4px}
 label{display:block;font-weight:600}p{margin:4px 0;color:#636363}.field{margin-bottom:28px}
 input,textarea{display:block;width:100%;margin-top:8px;padding:11px 12px;border:1px solid #a3a3a3;border-radius:8px;font:inherit;background:#fff;color:inherit}
 textarea{font:14px/1.5 ui-monospace,Consolas,monospace;min-height:84px;resize:vertical}
 :focus-visible{outline:2px solid #171717;outline-offset:2px}
-button{min-height:48px;padding:0 24px;border:0;border-radius:8px;background:#d63c14;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}
-button.plain{min-height:40px;padding:0 4px;background:none;color:#636363;font-size:14px;font-weight:500}
+button{min-height:48px;padding:0 24px;border:0;border-radius:8px;background:#111;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}
+button.plain{min-height:40px;padding:0 4px;background:none;color:#111;font-size:14px;font-weight:500}
 .note{padding:12px 16px;border-radius:8px;margin:0 0 24px;color:#171717;background:#f5f5f5}.note.bad{background:#fdf3e1;color:#8a4b08}
 .error{color:#b3261e}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}
 th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid #e6e6e6;white-space:nowrap}th{color:#636363;font-weight:500}
@@ -48,7 +48,7 @@ function layout({ title, narrow, signedIn, body }) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${title} | EcomLabel Crop</title><link rel="icon" href="/favicon.svg"><style>${STYLE}</style></head>
-<body><header><div><a href="/"><img src="/favicon.svg" alt="" width="26" height="26">EcomLabel Crop</a>${
+<body><header><div><a href="/"><img src="/favicon.svg" alt="" width="48" height="48">EcomLabel Crop</a>${
     signedIn ? '<form method="post" action="/admin/logout"><button class="plain">Sign out</button></form>' : ''
   }</div></header>
 <main${narrow ? ' class="narrow"' : ''}><h1>${title}</h1>${body}</main></body></html>`;
