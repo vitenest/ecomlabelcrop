@@ -27,7 +27,7 @@ const escapeHtml = (value) =>
 const STYLE = `
 :root{color-scheme:light}*{box-sizing:border-box}
 body{margin:0;background:#fff;color:#171717;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{background:#ffd21f}header div{display:flex;align-items:center;gap:10px;height:80px}
+header{border-bottom:1px solid #dcdcdc}header div{display:flex;align-items:center;gap:10px;height:80px}
 header div,main{max-width:720px;margin:0 auto;padding-left:16px;padding-right:16px}
 header a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:800;font-size:20px}header form{margin-left:auto}
 main{padding-top:40px;padding-bottom:64px}main.narrow{max-width:392px}
@@ -38,10 +38,10 @@ textarea{font:14px/1.5 ui-monospace,Consolas,monospace;min-height:84px;resize:ve
 :focus-visible{outline:2px solid #171717;outline-offset:2px}
 button{min-height:48px;padding:0 24px;border:0;border-radius:8px;background:#111;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}
 button.plain{min-height:40px;padding:0 4px;background:none;color:#111;font-size:14px;font-weight:500}
-.note{padding:12px 16px;border-radius:8px;margin:0 0 24px;color:#171717;background:#f5f5f5}.note.bad{background:#fdf3e1;color:#8a4b08}
-.error{color:#b3261e}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}
+.note{padding:12px 16px;border-radius:8px;margin:0 0 24px;color:#171717;background:#f5f5f5}.note.bad{background:#e8e8e8;color:#111;font-weight:600}
+.error{color:#111;font-weight:600}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}
 th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid #e6e6e6;white-space:nowrap}th{color:#636363;font-weight:500}
-code{font:13px ui-monospace,Consolas,monospace;user-select:all}.on{color:#1b6e3c;font-weight:600}.off{color:#8a4b08}
+code{font:13px ui-monospace,Consolas,monospace;user-select:all}.on{color:#111;font-weight:600}.off{color:#636363}
 `;
 
 function layout({ title, narrow, signedIn, body }) {

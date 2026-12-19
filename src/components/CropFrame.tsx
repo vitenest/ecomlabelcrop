@@ -69,7 +69,7 @@ export function CropFrame({ box, onChange }: { box: Box; onChange?: (box: Box) =
     width: `${box.width * 100}%`,
     height: `${box.height * 100}%`,
   };
-  const look = 'absolute border-2 border-[#e2421a] bg-[#e2421a]/8';
+  const look = 'absolute border-2 border-[#111] bg-pop/25';
   if (!onChange) return <div style={style} className={`${look} pointer-events-none`} />;
 
   return (
@@ -89,7 +89,7 @@ export function CropFrame({ box, onChange }: { box: Box; onChange?: (box: Box) =
         <span
           key={corner}
           data-corner={corner}
-          className={`absolute size-4 rounded-full border-2 border-[#e2421a] bg-white before:absolute before:-inset-3 ${place}`}
+          className={`absolute size-4 rounded-full border-2 border-[#111] bg-white before:absolute before:-inset-3 ${place}`}
         />
       ))}
     </div>

@@ -11,48 +11,51 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Packing-tape yellow and label black. */
+/* Black and white, like a printed label, with yellow for small accents. Greys are neutral. */
 :root {
   color-scheme: light;
-  --brand: #ffd21f;
-  --hero: #ffd21f;
+  --brand: #111111;
+  --on-brand: #ffffff;
+  --pop: #ffd21f;
+  --tint: #fff3bf;
+  --hero: #f6f6f6;
   --surface: #ffffff;
-  --well: #f4f4f2;
-  --line: #deded9;
+  --well: #f0f0f0;
+  --line: #dcdcdc;
   --ink: #111111;
-  --muted: #595955;
-  --accent: #111111;
-  --on-accent: #ffffff;
-  --warn: #8a4b08;
-  --warn-soft: #fdf0d5;
+  --muted: #595959;
+  --warn: #111111;
+  --warn-soft: #e8e8e8;
 }
 
 .dark {
   color-scheme: dark;
-  --hero: #1d1d1b;
-  --surface: #121211;
-  --well: #1f1f1d;
-  --line: #373733;
-  --ink: #f5f5f2;
-  --muted: #b0b0a9;
-  --accent: #ffd21f;
-  --on-accent: #111111;
-  --warn: #f5c683;
-  --warn-soft: #33260f;
+  --brand: #ffffff;
+  --on-brand: #111111;
+  --hero: #1b1b1b;
+  --surface: #111111;
+  --well: #202020;
+  --line: #3a3a3a;
+  --ink: #f5f5f5;
+  --muted: #b0b0b0;
+  --warn: #ffffff;
+  --warn-soft: #333333;
 }
 
 @theme inline {
   --font-sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --breakpoint-wide: 75rem;
   --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-tint: var(--tint);
+  --color-pop: var(--pop);
   --color-hero: var(--hero);
   --color-surface: var(--surface);
   --color-well: var(--well);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-on-accent: var(--on-accent);
+  --color-accent: var(--brand);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
 }
@@ -80,7 +83,7 @@
     letter-spacing: -0.025em;
   }
   .btn-primary {
-    @apply inline-flex min-h-13 cursor-pointer items-center justify-center gap-2.5 rounded-lg bg-accent px-7 font-bold text-on-accent transition hover:opacity-85 active:translate-y-px disabled:cursor-default disabled:opacity-50 [&_svg]:text-brand dark:[&_svg]:text-on-accent;
+    @apply inline-flex min-h-13 cursor-pointer items-center justify-center gap-2.5 rounded-lg bg-brand px-7 font-bold text-on-brand transition hover:opacity-80 active:translate-y-px disabled:cursor-default disabled:opacity-50;
   }
   .btn-secondary {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line px-4 text-sm font-medium transition-colors hover:border-ink;
@@ -92,16 +95,20 @@
     @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-well hover:text-ink disabled:cursor-default disabled:opacity-30;
   }
   .chip {
-    @apply inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink/7 pr-4 pl-2.5 text-sm font-semibold transition-colors hover:bg-ink/15 aria-[current]:bg-ink aria-[current]:text-surface;
+    @apply inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface pr-4 pl-2 text-sm font-semibold transition-colors hover:border-ink aria-[current]:border-brand aria-[current]:bg-brand aria-[current]:text-on-brand;
+  }
+  /* The drawing inside a marketplace icon takes the colour behind the icon. */
+  .chip[aria-current] {
+    --icon-mark: var(--brand);
   }
   .nav-link {
-    @apply inline-flex min-h-11 items-center rounded-full px-4 font-semibold transition-colors hover:bg-ink/10 aria-[current]:bg-ink aria-[current]:text-surface;
+    @apply inline-flex min-h-11 items-center rounded-full px-4 font-semibold transition-colors hover:bg-ink/7 aria-[current]:bg-brand aria-[current]:text-on-brand;
   }
   .foot-link {
-    @apply inline-flex min-h-9 items-center text-white/70 transition-colors hover:text-brand;
+    @apply inline-flex min-h-9 items-center text-white/75 transition-colors hover:text-pop;
   }
   .credit {
-    @apply font-semibold text-white underline decoration-brand decoration-2 underline-offset-4 transition-colors hover:text-brand;
+    @apply font-semibold text-white transition-colors hover:text-pop;
   }
   .heading {
     @apply text-xl text-balance sm:text-2xl;

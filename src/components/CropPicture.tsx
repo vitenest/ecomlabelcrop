@@ -8,7 +8,7 @@ export function CropPicture({ className }: { className?: string }) {
       {/* A4 page: label on top, invoice below */}
       <g>
         <rect x="8" y="14" width="150" height="212" rx="5" className="fill-white stroke-[#111]" strokeWidth="2" />
-        <rect x="42" y="26" width="82" height="92" rx="2" className="fill-brand" />
+        <rect x="42" y="26" width="82" height="92" rx="2" className="fill-pop" />
         <Bars x={50} y={35} scale={0.84} height={18} />
         <rect x="50" y="62" width="44" height="4" rx="2" className={text} />
         <rect x="50" y="71" width="62" height="4" rx="2" className={text} />
@@ -39,7 +39,7 @@ export function CropPicture({ className }: { className?: string }) {
 
       {/* The finished label */}
       <g>
-        <rect x="206" y="32" width="126" height="178" rx="4" className="fill-[#111]" transform="translate(6 6)" />
+        <rect x="206" y="32" width="126" height="178" rx="4" className="fill-pop" transform="translate(6 6)" />
         <rect x="206" y="32" width="126" height="178" rx="4" className="fill-white stroke-[#111]" strokeWidth="2" />
         <Bars x={219} y={47} scale={1.25} height={34} />
         <rect x="219" y="95" width="62" height="6" rx="3" className="fill-[#111]" />

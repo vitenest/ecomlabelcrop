@@ -47,6 +47,7 @@ test('serves pages, files, redirects and a real 404', async () => {
   assert.equal((await get('/', { 'If-None-Match': home.headers.get('etag') })).status, 304);
   assert.equal((await get('/privacy')).status, 200);
   assert.equal((await get('/favicon.svg')).headers.get('content-type'), 'image/svg+xml');
+  assert.equal((await get('/markets/flipkart.webp')).headers.get('content-type'), 'image/webp');
   for (const [from, to] of [
     ['/privacy/?a=1', '/privacy?a=1'],
     ['/privacy.html', '/privacy'],

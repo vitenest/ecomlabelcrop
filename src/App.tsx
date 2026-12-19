@@ -87,7 +87,7 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
     <>
       <section className="overflow-x-clip bg-hero pb-12">
         <div className="wrap">
-          <div className="mx-auto max-w-2xl pt-2 text-center sm:pt-4">
+          <div className="mx-auto max-w-2xl pt-8 text-center sm:pt-10">
             <h1 className="display text-[1.75rem] leading-[1.1] text-balance sm:text-4xl">{page.h1}</h1>
             <p className="mt-2.5 text-lg leading-snug text-balance">{page.intro}</p>
           </div>
@@ -98,7 +98,7 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
             >
               {cropPages.map((item) => (
                 <Link key={item.slug} to={item.slug} navigate={navigate} current={item === page} className="chip">
-                  <MarketIcon id={item.platform} className="size-6" />
+                  <MarketIcon id={item.platform} className="size-7" />
                   {item.name}
                 </Link>
               ))}
@@ -107,7 +107,7 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
 
           {/* Ads on all sides of the tool: these two, and the rails beside the page. */}
           <AdSpace place="top" className="pt-5 [&>p]:text-ink" />
-          <div className={open ? 'mt-6 rounded-xl bg-surface p-4 sm:p-6' : 'mt-5'}>{children}</div>
+          <div className={open ? 'mt-6 rounded-xl border border-line bg-surface p-4 sm:p-6' : 'mt-5'}>{children}</div>
           <AdSpace place="below-tool" className="pt-8 [&>p]:text-ink" />
         </div>
       </section>
@@ -121,7 +121,7 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
               <ol className="mt-5 space-y-5">
                 {page.steps.items.map((step, i) => (
                   <li key={step} className="flex gap-4">
-                    <span className="display flex size-9 shrink-0 items-center justify-center rounded-sm bg-brand text-lg text-[#111]">
+                    <span className="display flex size-9 shrink-0 items-center justify-center rounded-sm bg-pop text-lg text-[#111]">
                       {i + 1}
                     </span>
                     <span className="pt-1">{step}</span>
@@ -180,7 +180,7 @@ interface ToolPageProps {
 function Footer({ navigate }: { navigate: Navigate }) {
   const others = PAGES.filter((item) => item.tool !== 'crop');
   return (
-    <footer className="border-t-8 border-brand bg-[#111] text-white">
+    <footer className="bg-[#111] text-white">
       <div className="wrap grid gap-x-16 gap-y-10 py-14 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <Link to="/" navigate={navigate} className="inline-block">
@@ -264,9 +264,9 @@ export function App({ path: firstPath }: { path: string }) {
 
   return (
     <>
-      <header className="bg-hero">
-        <div className="wrap flex items-center justify-between gap-3 py-4 sm:py-5">
-          <Link to="/" navigate={navigate} className="shrink-0">
+      <header className="border-b border-line bg-surface">
+        <div className="wrap flex items-center justify-between gap-3 py-3 sm:py-4">
+          <Link to="/" navigate={navigate} className="flex shrink-0">
             <Logo />
           </Link>
           <nav aria-label="Tools" className="flex items-center max-sm:-mr-2 sm:gap-1">
@@ -317,7 +317,7 @@ export function App({ path: firstPath }: { path: string }) {
             </ToolPage>
           ) : page ? (
             <>
-              <div className="bg-hero pt-6 pb-12">
+              <div className="bg-hero py-12">
                 <div className="wrap">
                   <h1 className="display text-4xl">{page.h1}</h1>
                   <p className="mt-3 text-lg">{page.intro}</p>

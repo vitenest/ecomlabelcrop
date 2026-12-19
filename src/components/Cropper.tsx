@@ -358,7 +358,7 @@ export function Cropper({ platform, controls, onAutomatic, onOpen }: CropperProp
                 <li key={file.id} className="flex items-center gap-2">
                   {file.platform ? (
                     <span title={PLATFORM_LABELS[file.platform]}>
-                      <MarketIcon id={file.platform} className="size-5" />
+                      <MarketIcon id={file.platform} className="size-6" />
                       <span className="sr-only">{PLATFORM_LABELS[file.platform]}</span>
                     </span>
                   ) : (

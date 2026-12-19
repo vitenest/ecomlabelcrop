@@ -50,7 +50,7 @@ export function PaperIcon({ preset, scale = 1 }: { preset: PresetId; scale?: num
           width={w}
           height={h}
           rx=".5"
-          className="fill-brand stroke-[#111]"
+          className="fill-pop stroke-[#111]"
           strokeWidth={scale > 1 ? 0.4 : 0.75}
         />
       ))}
