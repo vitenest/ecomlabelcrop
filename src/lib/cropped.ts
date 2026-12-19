@@ -16,6 +16,8 @@ export interface CroppedPdf {
   data: () => Promise<Uint8Array>;
 }
 
+export const croppedName = (name: string) => `${name.replace(/\.pdf$/i, '')} (cropped).pdf`;
+
 const NONE: CroppedPdf[] = [];
 let list = NONE;
 let mergeAll = false;

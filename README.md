@@ -22,7 +22,7 @@ code or only the key. On your own computer, put them in `.env.local` (see `.env.
 
 ViteNest (https://vitenest.com) is the parent company. Its admin panel holds the ads of all its websites: ad code from any
 network, images or videos, for PC, tablet and mobile. After the key is live, click "Find ad places" there once. It adds
-the places below to the standard places of ViteNest, which also work here. A place without a running ad closes itself.
+the places below that are not standard places of ViteNest. The standard places work here too. A place without a running ad closes itself.
 
 | Place | Where | PC and tablet | Mobile |
 | --- | --- | --- | --- |
@@ -31,13 +31,12 @@ the places below to the standard places of ViteNest, which also work here. A pla
 | `below-download` | Below the download button | 300 × 250 | 300 × 250 |
 | `download-popup` | In the download sheet | 336 × 280 | 300 × 250 |
 | `below-tool` | Below the tool | 728 × 90 | 320 × 100 |
-| `after-steps` | After the steps | 728 × 90 | 300 × 250 |
+| `in-text` | After the steps | 728 × 90 | 300 × 250 |
 | `before-questions` | Before the questions | 728 × 90 | 300 × 250 |
 | `page-end` | End of the page | 728 × 90 | 320 × 100 |
-| `left-side` | Left of the tool | 160 × 600 | – |
-| `right-side` | Right of the tool | 160 × 600 | – |
+| `sidebar` | Left and right of the tool | 160 × 600 | – |
 
-The side places only show on PC screens from 1200 px wide. Use either `above-tool` or the standard place "Top of the page",
+The sidebar places only show on PC screens from 1200 px wide. Use either `above-tool` or the standard place "Top of the page",
 and either `page-end` or "Above the footer", because those two sit close together.
 
 The list comes from `src/lib/ad-slots.json`. `npm run dev` without a key shows grey boxes in the ad places. In Tag Manager,

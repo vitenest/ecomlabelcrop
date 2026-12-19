@@ -55,7 +55,7 @@
         "height": 90
       }
     },
-    "after-steps": {
+    "in-text": {
       "where": "After the steps",
       "phone": {
         "width": 300,
@@ -90,13 +90,8 @@
     }
   },
   "rails": {
-    "left-side": {
-      "where": "Left of the tool",
-      "width": 160,
-      "height": 600
-    },
-    "right-side": {
-      "where": "Right of the tool",
+    "sidebar": {
+      "where": "Left and right of the tool",
       "width": 160,
       "height": 600
     }

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Download, FileText, Plus, RotateCw, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Download, Plus, RotateCw, X } from 'lucide-react';
 import { AdSpace } from './AdSpace';
+import { CroppedRow } from './CroppedList';
 import { DownloadSheet, type DownloadJob } from './DownloadSheet';
 import { DropArea, EmptyState, FilePicker, isPdf } from './DropZone';
-import { MarketIcon } from './MarketIcon';
-import { dropCropped, takeMergeAll, useCropped, type CroppedPdf } from '../lib/cropped';
+import { croppedName, takeMergeAll, useCropped, type CroppedPdf } from '../lib/cropped';
 import type { MergeItem, Rotation } from '../lib/pdf';
 
 const fromCropped = ({ id, name, data }: CroppedPdf): MergeItem => ({
   id,
-  name: `${name.replace(/\.pdf$/i, '')} (cropped).pdf`,
+  name: croppedName(name),
   data,
   rotation: 0,
 });
@@ -174,20 +174,7 @@ export function Merger({ onOpen }: { onOpen: (open: boolean) => void }) {
           </div>
           <ul className="mt-3 grid gap-2">
             {suggestions.map((pdf) => (
-              <li key={pdf.id} className="flex items-center gap-3 rounded-lg border border-line py-2 pr-1 pl-3 text-sm">
-                {pdf.platform ? (
-                  <MarketIcon id={pdf.platform} className="size-7" />
-                ) : (
-                  <FileText className="size-6 shrink-0 text-muted" />
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium" title={pdf.name}>
-                    {pdf.name}
-                  </span>
-                  <span className="block text-muted">
-                    {pdf.labels} {pdf.labels === 1 ? 'label' : 'labels'}, {pdf.paper}
-                  </span>
-                </span>
+              <CroppedRow key={pdf.id} pdf={pdf}>
                 <button
                   type="button"
                   className="btn-primary min-h-10 gap-1.5 px-4 text-sm"
@@ -197,15 +184,7 @@ export function Merger({ onOpen }: { onOpen: (open: boolean) => void }) {
                   <Plus className="size-4" />
                   Add
                 </button>
-                <button
-                  type="button"
-                  className="btn-icon"
-                  aria-label={`Remove ${pdf.name} from your cropped PDFs`}
-                  onClick={() => dropCropped(pdf.id)}
-                >
-                  <X className="size-4" />
-                </button>
-              </li>
+              </CroppedRow>
             ))}
           </ul>
         </section>

@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { ChevronLeft, ChevronRight, Crop, Download, FileText, Loader2, Plus, RotateCw, X } from 'lucide-react';
-import { AdSpace } from './AdSpace';
+import { Check, ChevronLeft, ChevronRight, Crop, Download, FileText, Loader2, Plus, RotateCw, X } from 'lucide-react';
+import { AdSpace, useDevice } from './AdSpace';
 import { CropFrame } from './CropFrame';
-import { DownloadSheet, type DownloadJob } from './DownloadSheet';
+import { CroppedList } from './CroppedList';
+import { DownloadPanel, DownloadSheet, type DownloadJob } from './DownloadSheet';
 import { DropArea, EmptyState, FilePicker, isPdf } from './DropZone';
 import { MarketIcon } from './MarketIcon';
 import { MergeOffer } from './MergeOffer';
 import { PaperIcon } from './PaperIcon';
-import { dropCropped, isDownloaded, markDownloaded, putCropped } from '../lib/cropped';
+import { dropCropped, isDownloaded, markDownloaded, putCropped, useCropped } from '../lib/cropped';
 import type { Box } from '../lib/detect';
 import type { CropOptions, LabelFile, Rotation } from '../lib/pdf';
 import { PLATFORM_LABELS, PRESETS, presetOf, type PlatformId, type PresetId } from '../lib/platforms';
+import { scrollToElement } from '../lib/scroll';
 import type { CropControls } from '../lib/webmcp';
 
 type Engine = typeof import('../lib/pdf');
@@ -42,6 +44,10 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
   const [saved, setSaved] = useState('');
   const [job, setJob] = useState<DownloadJob | null>(null);
 
+  // Phones get a short way without previews: choose a size, crop, download.
+  const isPhone = useDevice() === 'mobile';
+  const cropped = useCropped();
+  const result = useRef<HTMLElement>(null);
   const pageCanvas = useRef<HTMLCanvasElement>(null);
   const printCanvas = useRef<HTMLCanvasElement>(null);
 
@@ -65,10 +71,13 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
     setManualBox((box) => box ?? (first.kind === 'label' ? first.box : START_BOX));
   }, [platform, files]);
 
-  useEffect(() => setSaved(''), [files, options]);
-
-  // Every open file is offered on the merge page, cropped as it is here.
   useEffect(() => {
+    setSaved('');
+    setJob(null);
+  }, [files, options]);
+
+  /** Offers the open files on the merge page, cropped as they are here. */
+  function listCropped() {
     if (!engine) return;
     for (const file of files) {
       const own = engine.listLabels([file], options);
@@ -86,7 +95,12 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
         data: () => engine.buildLabelPdf(own, options),
       });
     }
-  }, [engine, files, options]);
+  }
+
+  // On phones a file is listed once "Crop" is pressed.
+  useEffect(() => {
+    if (!isPhone) listCropped();
+  }, [engine, files, options, isPhone]);
 
   useEffect(() => {
     const canvas = pageCanvas.current;
@@ -100,7 +114,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
       current = false;
       drawing.cancel();
     };
-  }, [engine, active?.file, active?.page]);
+  }, [engine, active?.file, active?.page, isPhone]);
 
   useEffect(() => {
     const canvas = printCanvas.current;
@@ -120,7 +134,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
       clearTimeout(timer);
       abort.abort();
     };
-  }, [engine, labels, options, printIndex]);
+  }, [engine, labels, options, printIndex, isPhone]);
 
   async function addFiles(chosen: File[]) {
     if (!chosen.length || busy) return;
@@ -158,17 +172,32 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
     setTimeout(() => engine?.closeFile(file), 500); // after the previews have let go of it
   }
 
+  const clear = () => files.forEach(removeFile);
+
+  async function cropAnother(chosen: File[]) {
+    if (chosen.some(isPdf)) {
+      clear();
+      scrollToElement(document.getElementById('upload'));
+    }
+    await addFiles(chosen);
+  }
+
   function fileName() {
     const names = new Set(files.map((file) => file.platform));
     const [only] = names;
     return `${names.size === 1 && only ? `${only}-` : ''}labels-${preset}.pdf`;
   }
 
-  const markLabels = () => markDownloaded(new Set(labels.map((label) => label.file.id)));
+  /** Keeps the cropped PDFs in the list, also after the files are closed here. */
+  function keepCropped() {
+    listCropped();
+    markDownloaded(new Set(labels.map((label) => label.file.id)));
+  }
 
-  function openSheet() {
+  /** Shown in a sheet, and on phones in the page. */
+  function offerDownload() {
     if (!engine) return;
-    markLabels();
+    keepCropped();
     setJob({
       what: count(labels.length, 'label'),
       fileName: fileName(),
@@ -184,7 +213,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
     try {
       const bytes = await engine.buildLabelPdf(labels, options);
       engine.savePdf(bytes, fileName());
-      markLabels();
+      keepCropped();
       setSaved(`${count(labels.length, 'label')} saved. Print at 100% or "Actual size".`);
       return labels.length;
     } catch {
@@ -222,6 +251,17 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
     return () => onOpen(false);
   }, [isOpen, onOpen]);
 
+  useEffect(() => {
+    if (!isPhone || !isOpen) return;
+    // After the "Crop label" button above has gone, which moves everything up.
+    const timer = setTimeout(() => scrollToElement(document.getElementById('upload')), 50);
+    return () => clearTimeout(timer);
+  }, [isPhone, isOpen]);
+
+  useEffect(() => {
+    if (isPhone && job) scrollToElement(result.current);
+  }, [isPhone, job]);
+
   const problems = errors.length > 0 && (
     <ul role="alert" className="mb-4 space-y-1 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
       {errors.map((error) => (
@@ -242,11 +282,168 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
             to="Your printer"
             toHint="Thermal, A6 or A4 labels"
             cutsInvoice
+            action="Choose label"
             busy={preparing || undefined}
             onFiles={addFiles}
           />
         </div>
-        <MergeOffer className="mx-auto mt-6 max-w-[45.5rem]" onMerge={onMerge} />
+        <CroppedList className="mx-auto mt-8 max-w-[45.5rem]" onMerge={onMerge} />
+      </DropArea>
+    );
+  }
+
+  const originalPage = (
+    <section aria-label="Original page">
+      <div className="mb-2 flex h-9 items-center justify-between gap-2 text-sm">
+        <h2 className="font-semibold">Original</h2>
+        <div className="-mr-2 flex items-center">
+          <button
+            type="button"
+            className="btn-icon"
+            aria-label="Previous page"
+            disabled={index <= 0}
+            onClick={() => setIndex(index - 1)}
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+          <span className="text-muted tabular-nums">
+            {pages.indexOf(active) + 1} / {pages.length}
+          </span>
+          <button
+            type="button"
+            className="btn-icon"
+            aria-label="Next page"
+            disabled={index >= pages.length - 1}
+            onClick={() => setIndex(index + 1)}
+          >
+            <ChevronRight className="size-4" />
+          </button>
+        </div>
+      </div>
+      <div className="rounded-xl bg-well p-4">
+        <div className="relative mx-auto max-w-md">
+          <canvas
+            ref={pageCanvas}
+            className="block w-full bg-white"
+            aria-label={`Page ${active.page} of ${active.file.name}`}
+            role="img"
+          />
+          {crop?.kind === 'label' && <CropFrame box={crop.box} onChange={manualBox ? setManualBox : undefined} />}
+        </div>
+      </div>
+      <button
+        type="button"
+        className="btn-quiet mt-2"
+        onClick={() => {
+          if (!manualBox) setManualBox(crop?.kind === 'label' ? crop.box : START_BOX);
+          else if (platform === 'custom') onAutomatic();
+          else setManualBox(null);
+        }}
+      >
+        <Crop className="size-4" />
+        {manualBox ? 'Use automatic crop' : 'Adjust crop'}
+      </button>
+      {manualBox && <p className="text-sm text-muted">Drag the frame. It is used for every page.</p>}
+    </section>
+  );
+
+  const paperChoice = (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 flex h-9 items-center text-sm font-semibold">Export size</legend>
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-well p-1">
+        {PRESETS.map((item) => (
+          <label
+            key={item.id}
+            className="flex cursor-pointer flex-col items-center justify-end gap-2 rounded-lg px-1 pt-3 pb-2 text-center text-sm leading-tight font-medium text-muted transition-colors hover:text-ink has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-ink"
+          >
+            <input
+              type="radio"
+              name="paper"
+              className="sr-only"
+              checked={preset === item.id}
+              onChange={() => setPreset(item.id)}
+            />
+            <PaperIcon preset={item.id} />
+            {item.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+
+  if (isPhone) {
+    return (
+      <DropArea onFiles={addFiles}>
+        {problems}
+        {/* Only the custom crop needs the page, to draw the frame on it. */}
+        {manualBox && <div className="mb-5">{originalPage}</div>}
+
+        <ul className="max-h-40 space-y-2 overflow-y-auto">
+          {files.map((file) => {
+            const own = labels.filter((label) => label.file === file).length;
+            return (
+              <li key={file.id} className="flex items-center gap-3">
+                {file.platform ? (
+                  <MarketIcon id={file.platform} className="size-8" />
+                ) : (
+                  <FileText className="size-7 shrink-0 text-muted" />
+                )}
+                <span className="min-w-0 flex-1 leading-snug">
+                  <span className="block truncate font-semibold">{file.name}</span>
+                  <span className="block text-sm text-muted">
+                    {own ? `${count(own, 'label')} found` : 'No label found'}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        {leftOut > 0 && <p className="mt-2 text-sm text-muted">{count(leftOut, 'invoice or empty page')} left out</p>}
+
+        <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+          <button
+            type="button"
+            className="btn-secondary min-h-13 px-3 text-base min-[22rem]:px-5"
+            disabled={Boolean(busy)}
+            onClick={clear}
+          >
+            <X className="size-5" />
+            Clear
+          </button>
+          <button
+            type="button"
+            className="btn-primary px-2 whitespace-nowrap"
+            disabled={Boolean(busy || job) || !labels.length}
+            onClick={offerDownload}
+          >
+            {busy ? (
+              <Loader2 className="size-5 animate-spin" />
+            ) : job ? (
+              <Check className="size-5" />
+            ) : (
+              <Crop className="size-5" />
+            )}
+            {busy || (job ? 'Cropped' : `Crop ${count(labels.length, 'label')}`)}
+          </button>
+        </div>
+
+        <div className="mt-3">{paperChoice}</div>
+
+        {job && (
+          <section ref={result} aria-labelledby="download-title" className="mt-6 scroll-mt-4 border-t border-line pt-5">
+            <DownloadPanel job={job} />
+            <FilePicker
+              className="btn-highlight mt-4 min-h-14 font-bold"
+              disabled={Boolean(busy)}
+              onFiles={cropAnother}
+            >
+              <Plus className="size-5 shrink-0" strokeWidth={2.5} />
+              Crop another
+            </FilePicker>
+          </section>
+        )}
+        {cropped.length > (job ? 1 : 0) && <CroppedList className="mt-6 border-t border-line pt-5" onMerge={onMerge} />}
+        {job && <AdSpace place="below-download" className="mt-8" />}
       </DropArea>
     );
   }
@@ -256,58 +453,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
       {problems}
       <div className="@container">
         <div className="grid gap-x-6 gap-y-8 @xl:grid-cols-[minmax(0,1fr)_18.75rem] @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_18.75rem]">
-          <section aria-label="Original page">
-            <div className="mb-2 flex h-9 items-center justify-between gap-2 text-sm">
-              <h2 className="font-semibold">Original</h2>
-              <div className="-mr-2 flex items-center">
-                <button
-                  type="button"
-                  className="btn-icon"
-                  aria-label="Previous page"
-                  disabled={index <= 0}
-                  onClick={() => setIndex(index - 1)}
-                >
-                  <ChevronLeft className="size-4" />
-                </button>
-                <span className="text-muted tabular-nums">
-                  {pages.indexOf(active) + 1} / {pages.length}
-                </span>
-                <button
-                  type="button"
-                  className="btn-icon"
-                  aria-label="Next page"
-                  disabled={index >= pages.length - 1}
-                  onClick={() => setIndex(index + 1)}
-                >
-                  <ChevronRight className="size-4" />
-                </button>
-              </div>
-            </div>
-            <div className="rounded-xl bg-well p-4">
-              <div className="relative mx-auto max-w-md">
-                <canvas
-                  ref={pageCanvas}
-                  className="block w-full bg-white"
-                  aria-label={`Page ${active.page} of ${active.file.name}`}
-                  role="img"
-                />
-                {crop?.kind === 'label' && <CropFrame box={crop.box} onChange={manualBox ? setManualBox : undefined} />}
-              </div>
-            </div>
-            <button
-              type="button"
-              className="btn-quiet mt-2"
-              onClick={() => {
-                if (!manualBox) setManualBox(crop?.kind === 'label' ? crop.box : START_BOX);
-                else if (platform === 'custom') onAutomatic();
-                else setManualBox(null);
-              }}
-            >
-              <Crop className="size-4" />
-              {manualBox ? 'Use automatic crop' : 'Adjust crop'}
-            </button>
-            {manualBox && <p className="text-sm text-muted">Drag the frame. It is used for every page.</p>}
-          </section>
+          {originalPage}
 
           <section aria-label="Print preview">
             <h2 className="mb-2 flex h-9 items-center text-sm font-semibold">Print preview</h2>
@@ -329,27 +475,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
           </section>
 
           <div className="mx-auto w-full max-w-md @xl:col-start-2 @xl:row-span-2 @xl:row-start-1 @4xl:col-start-3 @4xl:row-span-1">
-            <fieldset>
-              <legend className="mb-2 flex h-9 items-center text-sm font-semibold">Export size</legend>
-              <div className="grid grid-cols-3 gap-1 rounded-xl bg-well p-1">
-                {PRESETS.map((item) => (
-                  <label
-                    key={item.id}
-                    className="flex cursor-pointer flex-col items-center justify-end gap-2 rounded-lg px-1 pt-3 pb-2 text-center text-sm leading-tight font-medium text-muted transition-colors hover:text-ink has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-ink"
-                  >
-                    <input
-                      type="radio"
-                      name="paper"
-                      className="sr-only"
-                      checked={preset === item.id}
-                      onChange={() => setPreset(item.id)}
-                    />
-                    <PaperIcon preset={item.id} />
-                    {item.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            {paperChoice}
 
             <div className="mt-4 flex items-center justify-between gap-3 text-sm">
               <label className={`flex min-h-11 items-center gap-2 ${manualBox ? 'opacity-50' : 'cursor-pointer'}`}>
@@ -420,7 +546,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
               type="button"
               className="btn-primary mt-6 w-full"
               disabled={Boolean(busy) || !labels.length}
-              onClick={openSheet}
+              onClick={offerDownload}
             >
               {busy ? <Loader2 className="size-5 animate-spin" /> : <Download className="size-5" />}
               {busy || `Download ${count(labels.length, 'label')}`}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { Moon, Plus, Sun } from 'lucide-react';
+import { ArrowDown, Moon, Plus, Sun } from 'lucide-react';
 import { AdRail, AdSpace } from './components/AdSpace';
 import { Cropper } from './components/Cropper';
 import { CropPicture } from './components/CropPicture';
@@ -11,6 +11,7 @@ import { adsEnabled, loadAds } from './lib/ads';
 import { loadGtm } from './lib/gtm';
 import { PAGES, cropPages, pageAt, type Page } from './lib/pages';
 import { PRESETS } from './lib/platforms';
+import { scrollToElement } from './lib/scroll';
 import { updateHead } from './lib/seo';
 import { registerTools, type CropControls } from './lib/webmcp';
 
@@ -82,12 +83,19 @@ function Questions({ page }: { page: Page }) {
   );
 }
 
+/** Brings the upload box into view and selects it, so Enter opens the file window. */
+function showUpload() {
+  const box = document.getElementById('upload');
+  scrollToElement(box);
+  box?.querySelector<HTMLInputElement>('input[type=file]')?.focus({ preventScroll: true });
+}
+
 function ToolPage({ page, navigate, children, open }: ToolPageProps) {
   return (
     <>
       <section className="overflow-x-clip bg-hero pb-12">
         <div className="wrap">
-          <div className="mx-auto max-w-2xl pt-8 text-center sm:pt-10">
+          <div className="mx-auto max-w-2xl pt-10 text-center sm:pt-14">
             <h1 className="display text-[1.75rem] leading-[1.1] text-balance sm:text-4xl">{page.h1}</h1>
             <p className="mt-2.5 text-lg leading-snug text-balance">{page.intro}</p>
           </div>
@@ -105,9 +113,23 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
             </nav>
           )}
 
+          {page.tool === 'crop' && !open && (
+            <div className="mt-6 text-center">
+              <button type="button" className="btn-primary bg-pop text-[#111]" onClick={showUpload}>
+                Crop label
+                <ArrowDown className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
           {/* Ads on all sides of the tool: these two, and the rails beside the page. */}
           <AdSpace place="above-tool" className="pt-5 [&>p]:text-ink" />
-          <div className={open ? 'mt-6 rounded-xl border border-line bg-surface p-4 sm:p-6' : 'mt-5'}>{children}</div>
+          <div
+            id="upload"
+            className={`scroll-mt-6 ${open ? 'mt-6 rounded-xl border border-line bg-surface p-4 sm:p-6' : 'mt-5'}`}
+          >
+            {children}
+          </div>
           <AdSpace place="below-tool" className="pt-8 [&>p]:text-ink" />
         </div>
       </section>
@@ -131,7 +153,7 @@ function ToolPage({ page, navigate, children, open }: ToolPageProps) {
             </div>
           </section>
         )}
-        <AdSpace place="after-steps" className="pb-14" />
+        <AdSpace place="in-text" className="pb-14" />
       </div>
 
       {page.tool === 'crop' && (
@@ -280,7 +302,7 @@ export function App({ path: firstPath }: { path: string }) {
               to="/"
               navigate={navigate}
               current={page?.tool === 'crop'}
-              className="nav-link max-sm:px-2.5 max-sm:text-sm"
+              className="nav-link max-sm:px-2 max-sm:text-sm"
             >
               Crop
             </Link>
@@ -288,7 +310,7 @@ export function App({ path: firstPath }: { path: string }) {
               to="/merge-label-pdf"
               navigate={navigate}
               current={page?.tool === 'merge'}
-              className="nav-link max-sm:px-2.5 max-sm:text-sm"
+              className="nav-link max-sm:px-2 max-sm:text-sm"
             >
               Merge
             </Link>
@@ -306,7 +328,7 @@ export function App({ path: firstPath }: { path: string }) {
       </header>
 
       <div className="relative" data-rails={hasRails || undefined}>
-        {hasRails && <AdRail side="left-side" />}
+        {hasRails && <AdRail side="left" />}
         <main>
           {isTool ? (
             <ToolPage page={page} navigate={navigate} open={open}>
@@ -346,7 +368,7 @@ export function App({ path: firstPath }: { path: string }) {
             </div>
           )}
         </main>
-        {hasRails && <AdRail side="right-side" />}
+        {hasRails && <AdRail side="right" />}
       </div>
 
       <Footer navigate={navigate} />

@@ -64,6 +64,8 @@ interface EmptyStateProps {
   toHint: string;
   /** Shows the invoice as a slip that is cut off below the label. */
   cutsInvoice?: boolean;
+  /** The text of the button. */
+  action?: string;
   busy?: string;
   onFiles: (files: File[]) => void;
 }
@@ -76,7 +78,16 @@ const MARKS = [
 ];
 
 /** The upload area, drawn as a shipping label with the invoice cut off below. Paper stays white in the dark design. */
-export function EmptyState({ from, fromHint, to, toHint, cutsInvoice, busy, onFiles }: EmptyStateProps) {
+export function EmptyState({
+  from,
+  fromHint,
+  to,
+  toHint,
+  cutsInvoice,
+  action = 'Choose PDF files',
+  busy,
+  onFiles,
+}: EmptyStateProps) {
   return (
     <div className="ship-label mx-auto w-full max-w-[47rem] p-3 text-[#111]">
       <div className="group relative z-10">
@@ -107,7 +118,7 @@ export function EmptyState({ from, fromHint, to, toHint, cutsInvoice, busy, onFi
               ) : (
                 <FileUp className="size-5 text-pop" aria-hidden="true" />
               )}
-              <span role="status">{busy ?? 'Choose PDF files'}</span>
+              <span role="status">{busy ?? action}</span>
             </span>
             <span className="mt-3 text-[#595959]">or drop them here</span>
           </span>
