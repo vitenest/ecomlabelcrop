@@ -37,7 +37,7 @@ the places below that are not standard places of ViteNest. The standard places w
 | `sidebar` | Left and right of the tool | 160 × 600 | – |
 
 The sidebar places only show on PC screens from 1200 px wide. Use either `above-tool` or the standard place "Top of the page",
-and either `page-end` or "Above the footer", because those two sit close together.
+which this site shows below the tool, and either `page-end` or "Above the footer", because those two sit close together.
 
 The list comes from `src/lib/ad-slots.json`. `npm run dev` without a key shows grey boxes in the ad places. In Tag Manager,
 use the "History Change" trigger for page views after the first one, because moving between pages does not reload the site.

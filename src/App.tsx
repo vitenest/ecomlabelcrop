@@ -93,7 +93,7 @@ function showUpload() {
 function ToolPage({ page, navigate, children, open }: ToolPageProps) {
   return (
     <>
-      <section className="overflow-x-clip bg-hero pb-12">
+      <section className="page-start overflow-x-clip bg-hero pb-12">
         <div className="wrap">
           <div className="mx-auto max-w-2xl pt-10 text-center sm:pt-14">
             <h1 className="display text-[1.75rem] leading-[1.1] text-balance sm:text-4xl">{page.h1}</h1>
@@ -295,81 +295,86 @@ export function App({ path: firstPath }: { path: string }) {
 
   return (
     <>
-      <header className="border-b border-line bg-surface">
-        <div className="wrap flex items-center justify-between gap-3 py-3 sm:py-4">
-          <Link to="/" navigate={navigate} className="flex shrink-0">
-            <Logo />
-          </Link>
-          <nav aria-label="Tools" className="flex items-center max-sm:-mr-2 sm:gap-1">
-            <Link
-              to="/"
-              navigate={navigate}
-              current={page?.tool === 'crop'}
-              className="nav-link max-sm:px-2 max-sm:text-sm"
-            >
-              Crop
+      {/* In a section, ViteNest does not put its "Top of the page" ad under the header but in <main>. See index.css. */}
+      <section>
+        <header role="banner" className="border-b border-line bg-surface">
+          <div className="wrap flex items-center justify-between gap-3 py-3 sm:py-4">
+            <Link to="/" navigate={navigate} className="flex shrink-0">
+              <Logo />
             </Link>
-            <Link
-              to="/merge-label-pdf"
-              navigate={navigate}
-              current={page?.tool === 'merge'}
-              className="nav-link max-sm:px-2 max-sm:text-sm"
-            >
-              Merge
-            </Link>
-            <button
-              type="button"
-              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-ink/10"
-              aria-label="Switch between light and dark"
-              onClick={toggleTheme}
-            >
-              <Moon className="size-5 dark:hidden" />
-              <Sun className="hidden size-5 dark:block" />
-            </button>
-          </nav>
-        </div>
-      </header>
+            <nav aria-label="Tools" className="flex items-center max-sm:-mr-2 sm:gap-1">
+              <Link
+                to="/"
+                navigate={navigate}
+                current={page?.tool === 'crop'}
+                className="nav-link max-sm:px-2 max-sm:text-sm"
+              >
+                Crop
+              </Link>
+              <Link
+                to="/merge-label-pdf"
+                navigate={navigate}
+                current={page?.tool === 'merge'}
+                className="nav-link max-sm:px-2 max-sm:text-sm"
+              >
+                Merge
+              </Link>
+              <button
+                type="button"
+                className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-ink/10"
+                aria-label="Switch between light and dark"
+                onClick={toggleTheme}
+              >
+                <Moon className="size-5 dark:hidden" />
+                <Sun className="hidden size-5 dark:block" />
+              </button>
+            </nav>
+          </div>
+        </header>
+      </section>
 
       <div className="relative" data-rails={hasRails || undefined}>
         {hasRails && <AdRail side="left" />}
-        <main>
-          {isTool ? (
-            <ToolPage page={page} navigate={navigate} open={open}>
-              {page.tool === 'crop' ? (
-                <Cropper
-                  platform={page.platform}
-                  controls={controls}
-                  onAutomatic={() => navigate('/')}
-                  onMerge={() => navigate('/merge-label-pdf')}
-                  onOpen={setOpen}
-                />
-              ) : (
-                <Merger onOpen={setOpen} />
-              )}
-            </ToolPage>
-          ) : page ? (
-            <>
-              <div className="bg-hero py-12">
-                <div className="wrap">
-                  <h1 className="display text-4xl">{page.h1}</h1>
-                  <p className="mt-3 text-lg">{page.intro}</p>
+        <main className="page">
+          <div className="contents">
+            {isTool ? (
+              <ToolPage page={page} navigate={navigate} open={open}>
+                {page.tool === 'crop' ? (
+                  <Cropper
+                    platform={page.platform}
+                    controls={controls}
+                    onAutomatic={() => navigate('/')}
+                    onMerge={() => navigate('/merge-label-pdf')}
+                    onOpen={setOpen}
+                  />
+                ) : (
+                  <Merger onOpen={setOpen} />
+                )}
+              </ToolPage>
+            ) : page ? (
+              <>
+                <div className="page-start bg-hero py-12">
+                  <div className="wrap">
+                    <h1 className="display text-4xl">{page.h1}</h1>
+                    <p className="mt-3 text-lg">{page.intro}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="wrap py-14">
-                <div className="max-w-2xl">
-                  <Texts page={page} />
+                <div className="wrap py-14">
+                  <div className="max-w-2xl">
+                    <Texts page={page} />
+                  </div>
                 </div>
+              </>
+            ) : (
+              <div className="bg-hero px-4 py-28 text-center">
+                <h1 className="display text-4xl">Page not found</h1>
+                <p className="mt-3 text-lg">This address does not exist.</p>
+                <Link to="/" navigate={navigate} className="btn-primary mt-7">
+                  Open the label cropper
+                </Link>
               </div>
-            </>
-          ) : (
-            <div className="bg-hero px-4 py-28 text-center">
-              <h1 className="display text-4xl">Page not found</h1>
-              <p className="mt-3 text-lg">This address does not exist.</p>
-              <Link to="/" navigate={navigate} className="btn-primary mt-7">
-                Open the label cropper
-              </Link>
-            </div>
-          )}
+            )}
+          </div>
         </main>
         {hasRails && <AdRail side="right" />}
       </div>
