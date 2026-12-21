@@ -324,12 +324,26 @@ export function App({ path: firstPath }: { path: string }) {
   function navigate(slug: string, toTool = false) {
     if (slug !== window.location.pathname) window.history.pushState(null, '', slug);
     setPath(slug);
+    window.scrollTo(0, 0);
     if (toTool) setToolRequests((n) => n + 1);
-    else window.scrollTo(0, 0);
   }
 
+  // The page opens at the top, so the heading and the ad there are seen, then glides down to the tool.
+  // Stops if the visitor scrolls on their own in the meantime.
   useEffect(() => {
-    if (toolRequests) scrollToElement(document.getElementById('upload'));
+    if (!toolRequests) return;
+    const timer = window.setTimeout(() => scrollToElement(document.getElementById('upload')), 900);
+    const stop = () => window.clearTimeout(timer);
+    const options = { once: true, passive: true } as const;
+    window.addEventListener('wheel', stop, options);
+    window.addEventListener('touchstart', stop, options);
+    window.addEventListener('keydown', stop, options);
+    return () => {
+      stop();
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchstart', stop);
+      window.removeEventListener('keydown', stop);
+    };
   }, [toolRequests]);
 
   useEffect(() => {
