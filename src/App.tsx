@@ -15,7 +15,8 @@ import { scrollToElement } from './lib/scroll';
 import { updateHead } from './lib/seo';
 import { registerTools, type CropControls } from './lib/webmcp';
 
-type Navigate = (slug: string) => void;
+/** toTool: scroll to the tool once the page shows, instead of to the top. */
+type Navigate = (slug: string, toTool?: boolean) => void;
 
 function toggleTheme() {
   const dark = document.documentElement.classList.toggle('dark');
@@ -31,14 +32,16 @@ interface LinkProps {
   navigate: Navigate;
   className?: string;
   current?: boolean;
+  /** Scroll to the tool on the new page. */
+  toTool?: boolean;
   children: ReactNode;
 }
 
-function Link({ to, navigate, className, current, children }: LinkProps) {
+function Link({ to, navigate, className, current, toTool, children }: LinkProps) {
   function open(event: MouseEvent) {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    navigate(to);
+    navigate(to, toTool);
   }
   return (
     <a href={to} onClick={open} className={className} aria-current={current ? 'page' : undefined}>
@@ -270,11 +273,19 @@ export function App({ path: firstPath }: { path: string }) {
   const controls = useRef<CropControls | null>(null);
   const page = pageAt(path);
 
-  function navigate(slug: string) {
+  // Counts the requests to scroll to the tool, so a second click on the same page scrolls again.
+  const [toolRequests, setToolRequests] = useState(0);
+
+  function navigate(slug: string, toTool = false) {
     if (slug !== window.location.pathname) window.history.pushState(null, '', slug);
     setPath(slug);
-    window.scrollTo(0, 0);
+    if (toTool) setToolRequests((n) => n + 1);
+    else window.scrollTo(0, 0);
   }
+
+  useEffect(() => {
+    if (toolRequests) scrollToElement(document.getElementById('upload'));
+  }, [toolRequests]);
 
   useEffect(() => {
     const back = () => setPath(window.location.pathname);
@@ -309,7 +320,13 @@ export function App({ path: firstPath }: { path: string }) {
                 <Link to="/" navigate={navigate} current={page?.tool === 'crop'} className="nav-link">
                   Crop
                 </Link>
-                <Link to="/merge-label-pdf" navigate={navigate} current={page?.tool === 'merge'} className="nav-link">
+                <Link
+                  to="/merge-label-pdf"
+                  navigate={navigate}
+                  current={page?.tool === 'merge'}
+                  toTool
+                  className="nav-link"
+                >
                   Merge
                 </Link>
               </nav>
@@ -337,7 +354,7 @@ export function App({ path: firstPath }: { path: string }) {
                   platform={page.platform}
                   controls={controls}
                   onAutomatic={() => navigate('/')}
-                  onMerge={() => navigate('/merge-label-pdf')}
+                  onMerge={() => navigate('/merge-label-pdf', true)}
                   onOpen={setOpen}
                 />
               ) : (

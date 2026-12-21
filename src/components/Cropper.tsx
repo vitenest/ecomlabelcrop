@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Check, ChevronLeft, ChevronRight, Crop, Download, FileText, Loader2, Plus, RotateCw, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Crop, Download, FileText, Loader2, Plus, RotateCw, X } from 'lucide-react';
 import { AdSpace, useDevice } from './AdSpace';
 import { CropFrame } from './CropFrame';
 import { CroppedList } from './CroppedList';
@@ -289,12 +289,9 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
         {/* Fetches the PDF tools when the user is about to need them. */}
         <div onPointerEnter={() => void loadEngine().catch(() => {})}>
           <EmptyState
-            from={platform === 'auto' || platform === 'custom' ? 'Any marketplace' : PLATFORM_LABELS[platform]}
-            fromHint="A4 PDF with invoice"
-            to="Your printer"
-            toHint="Thermal, A6 or A4 labels"
-            cutsInvoice
-            action="Choose label"
+            title={`Select your ${platform === 'auto' || platform === 'custom' ? '' : PLATFORM_LABELS[platform] + ' '}label PDF`}
+            hint="The invoice is cut off and the labels come out ready for 4×6 thermal, A6 or A4 printing."
+            action="Choose PDF file"
             busy={preparing || undefined}
             onFiles={addFiles}
           />
@@ -359,29 +356,7 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
     </section>
   );
 
-  const paperChoice = (
-    <fieldset className="min-w-0">
-      <legend className="mb-2 flex h-9 items-center text-sm font-semibold">Export size</legend>
-      <div className="grid grid-cols-3 gap-1 rounded-xl bg-well p-1">
-        {PRESETS.map((item) => (
-          <label
-            key={item.id}
-            className="flex cursor-pointer flex-col items-center justify-end gap-2 rounded-lg px-1 pt-3 pb-2 text-center text-sm leading-tight font-medium text-muted transition-colors hover:text-ink has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-ink"
-          >
-            <input
-              type="radio"
-              name="paper"
-              className="sr-only"
-              checked={preset === item.id}
-              onChange={() => setPreset(item.id)}
-            />
-            <PaperIcon preset={item.id} />
-            {item.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
+  const paperChoice = <SizePicker preset={preset} onChange={setPreset} />;
 
   if (isPhone) {
     return (
@@ -575,5 +550,80 @@ export function Cropper({ platform, controls, onAutomatic, onMerge, onOpen }: Cr
       <CroppedList className="mt-8 border-t border-line pt-6" except={files.map((file) => file.id)} />
       {job && <DownloadSheet job={job} onMerge={onMerge} onClose={() => setJob(null)} />}
     </DropArea>
+  );
+}
+
+/** Sizes shown first. The others sit behind "More sizes". */
+const MAIN_SIZES: PresetId[] = ['thermal-4x6', 'a4-1up', 'a4-2up', 'a4-4up'];
+
+/** The print size, closed to one line with the current choice until "Change" is pressed. */
+function SizePicker({ preset, onChange }: { preset: PresetId; onChange: (id: PresetId) => void }) {
+  const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  const current = presetOf(preset);
+  const shown = more || !MAIN_SIZES.includes(preset) ? PRESETS : PRESETS.filter((item) => MAIN_SIZES.includes(item.id));
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="print-sizes"
+        onClick={() => setOpen(!open)}
+        className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-ink"
+      >
+        <span className="flex w-8 shrink-0 justify-center" aria-hidden="true">
+          <PaperIcon preset={preset} />
+        </span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block text-xs text-muted">Print size</span>
+          <span className="block font-semibold">{current.label}</span>
+          <span className="block text-sm text-muted">{current.hint}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold">
+          {open ? 'Close' : 'Change'}
+          <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </span>
+      </button>
+      {open && (
+        <fieldset id="print-sizes" className="mt-2 overflow-hidden rounded-xl border border-line bg-surface">
+          <legend className="sr-only">Print size</legend>
+          {shown.map((item) => (
+            <label
+              key={item.id}
+              className="flex min-h-13 cursor-pointer items-center gap-3 border-b border-line px-3.5 py-2 last:border-b-0 hover:bg-well has-checked:bg-well has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ink"
+            >
+              <input
+                type="radio"
+                name="paper"
+                className="sr-only"
+                checked={preset === item.id}
+                onChange={() => {
+                  onChange(item.id);
+                  setOpen(false);
+                }}
+              />
+              <span className="flex w-8 shrink-0 justify-center" aria-hidden="true">
+                <PaperIcon preset={item.id} />
+              </span>
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block font-semibold">{item.label}</span>
+                <span className="block text-sm text-muted">{item.hint}</span>
+              </span>
+              {preset === item.id && <Check className="size-5 shrink-0" aria-hidden="true" />}
+            </label>
+          ))}
+          {shown.length < PRESETS.length && (
+            <button
+              type="button"
+              onClick={() => setMore(true)}
+              className="flex min-h-11 w-full items-center justify-center gap-1 text-sm font-semibold text-muted hover:text-ink"
+            >
+              More sizes (A6, A5)
+              <ChevronDown className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </fieldset>
+      )}
+    </div>
   );
 }

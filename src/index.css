@@ -145,22 +145,3 @@
   }
 }
 
-/* The invoice slip under the upload label: cut off, and dropping away when a file is near. */
-.slip {
-  transform: translateX(0.5rem) rotate(1.6deg);
-  transform-origin: 0 0;
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.ship-label:hover .slip,
-.ship-label[data-over] .slip {
-  transform: translate(0.75rem, 0.5rem) rotate(4deg);
-}
-.mark {
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .slip,
-  .mark {
-    transition: none;
-  }
-}

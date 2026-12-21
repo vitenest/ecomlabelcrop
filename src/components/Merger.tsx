@@ -86,7 +86,11 @@ export function Merger({ onOpen }: { onOpen: (open: boolean) => void }) {
     return (
       <DropArea onFiles={addFiles}>
         {problem}
-        <EmptyState from="Many PDFs" fromHint="In any order" to="One PDF" toHint="Ready to print" onFiles={addFiles} />
+        <EmptyState
+          title="Select the PDFs to merge"
+          hint="Pick two or more label PDFs. They are joined into one PDF, ready to print."
+          onFiles={addFiles}
+        />
       </DropArea>
     );
   }

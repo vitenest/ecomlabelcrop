@@ -18,11 +18,11 @@ const A4: Preset['paper'] = [595.28, 841.89];
 
 export const PRESETS: Preset[] = [
   { id: 'thermal-4x6', label: 'Thermal 4×6', hint: '1 label per page', perSheet: 1, paper: [288, 432] },
+  { id: 'a4-1up', label: 'A4', hint: '1 label per A4 page', perSheet: 1, paper: A4 },
+  { id: 'a4-2up', label: 'A4 2 in 1', hint: '2 labels on one A4 sheet', perSheet: 2, paper: A4 },
+  { id: 'a4-4up', label: 'A4 4 in 1', hint: '4 labels on one A4 sheet', perSheet: 4, paper: A4 },
   { id: 'a6', label: 'A6', hint: '1 label per page', perSheet: 1, paper: [297.64, 419.53] },
   { id: 'a5', label: 'A5', hint: '1 label per page', perSheet: 1, paper: [419.53, 595.28] },
-  { id: 'a4-1up', label: 'A4, 1 label', hint: 'Full page', perSheet: 1, paper: A4 },
-  { id: 'a4-2up', label: 'A4, 2 labels', hint: '2 per sheet', perSheet: 2, paper: A4 },
-  { id: 'a4-4up', label: 'A4, 4 labels', hint: '2 × 2 sheet', perSheet: 4, paper: A4 },
 ];
 
 export const presetOf = (id: PresetId) => PRESETS.find((preset) => preset.id === id)!;
