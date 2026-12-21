@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { ArrowDown, Moon, Plus, Sun } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, LayoutGrid, Moon, Plus, Sun } from 'lucide-react';
 import { AdRail, AdSpace, TopAd } from './components/AdSpace';
 import { Cropper } from './components/Cropper';
 import { CropPicture } from './components/CropPicture';
@@ -14,6 +14,9 @@ import { PRESETS } from './lib/platforms';
 import { scrollToElement } from './lib/scroll';
 import { updateHead } from './lib/seo';
 import { registerTools, type CropControls } from './lib/webmcp';
+
+/** All the free tools of ViteNest, the parent company. Opens in a new tab. */
+const MORE_TOOLS = 'https://vitenest.com/tools';
 
 /** toTool: scroll to the tool once the page shows, instead of to the top. */
 type Navigate = (slug: string, toTool?: boolean) => void;
@@ -207,11 +210,40 @@ interface ToolPageProps {
   open: boolean;
 }
 
+/** The other free tools of ViteNest, shown above the footer on every page. */
+function MoreTools() {
+  return (
+    <section aria-labelledby="more-tools" className="wrap py-14">
+      <div className="relative overflow-hidden rounded-2xl bg-pop px-6 py-9 text-[#111] sm:px-10 sm:py-11">
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-xl">
+            <h2 id="more-tools" className="display text-2xl leading-tight sm:text-3xl">
+              More free tools from ViteNest
+            </h2>
+            <p className="mt-2 leading-snug text-[#111]/75">
+              EcomLabel Crop is part of the ViteNest family. Find more simple online tools for sellers and everyday work.
+            </p>
+          </div>
+          <a
+            href={MORE_TOOLS}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-13 shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-[#111] px-6 font-bold text-white transition hover:opacity-85 md:self-auto"
+          >
+            Explore all ViteNest tools
+            <ArrowUpRight className="size-5 text-pop" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Footer({ navigate }: { navigate: Navigate }) {
   const others = PAGES.filter((item) => item.tool !== 'crop');
   return (
     <footer className="bg-[#111] text-white">
-      <div className="wrap grid gap-x-16 gap-y-10 py-14 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="wrap grid gap-x-14 gap-y-10 py-14 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <Link to="/" navigate={navigate} className="inline-block">
             <Logo large />
@@ -219,6 +251,19 @@ function Footer({ navigate }: { navigate: Navigate }) {
           <p className="mt-5 max-w-sm text-lg leading-snug text-white/70">
             Your PDFs are cropped on your own device. Nothing is uploaded or stored.
           </p>
+          <div className="mt-8 max-w-sm">
+            <h2 className="text-sm font-bold tracking-wider text-white uppercase">ViteNest</h2>
+            <p className="mt-3 leading-snug text-white/70">EcomLabel Crop is part of the ViteNest family of free tools.</p>
+            <a
+              href={MORE_TOOLS}
+              target="_blank"
+              rel="noopener"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/25 px-4 font-semibold text-white transition-colors hover:border-pop hover:text-pop"
+            >
+              Explore more tools
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
         <nav aria-label="All pages" className="grid grid-cols-2 gap-x-10 sm:grid-cols-3">
           <ul className="col-span-2 sm:columns-2 sm:gap-x-10 max-sm:columns-2">
@@ -330,6 +375,17 @@ export function App({ path: firstPath }: { path: string }) {
                   Merge
                 </Link>
               </nav>
+              <a
+                href={MORE_TOOLS}
+                target="_blank"
+                rel="noopener"
+                aria-label="More tools from ViteNest (opens in a new tab)"
+                className="inline-flex size-10 items-center justify-center gap-1.5 rounded-lg bg-pop font-semibold text-[#111] transition hover:brightness-95 md:w-auto md:px-4"
+              >
+                <LayoutGrid className="size-5 md:hidden" aria-hidden="true" />
+                <span className="max-md:hidden">More tools</span>
+                <ArrowUpRight className="size-4 max-md:hidden" aria-hidden="true" />
+              </a>
               <button
                 type="button"
                 className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-ink/10"
@@ -391,6 +447,7 @@ export function App({ path: firstPath }: { path: string }) {
         {hasRails && <AdRail side="right" />}
       </div>
 
+      <MoreTools />
       <Footer navigate={navigate} />
     </>
   );
