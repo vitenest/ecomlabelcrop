@@ -33,14 +33,23 @@ interface Slot {
   ads: unknown[];
 }
 
+declare global {
+  interface Window {
+    /** The list of places with an ad, asked for in the page head. See adHints. */
+    __ADS__?: Promise<{ slots: Slot[] }>;
+  }
+}
+
 let running: Promise<Slot[]> | undefined;
 
-/** The list of places with an ad. The page head preloads the same address, so this answer is often already here. */
 export const embedListUrl = (origin: string, key: string) => `${origin}/embed/${key}`;
 
 function askForSlots(): Promise<Slot[]> {
-  running ??= fetch(embedListUrl(settings.vitenestOrigin, settings.vitenestKey))
-    .then(async (response) => (response.ok ? ((await response.json()) as { slots: Slot[] }).slots : []))
+  running ??= (
+    window.__ADS__ ??
+    fetch(embedListUrl(settings.vitenestOrigin, settings.vitenestKey)).then((response) => response.json())
+  )
+    .then(({ slots }) => slots ?? [])
     .catch(() => []);
   return running;
 }
@@ -81,6 +90,50 @@ export function loadAds() {
   document.body.append(script);
 }
 
+const AD_CONTENT = 'img,iframe,video,canvas,a[href],[style*="background-image"]';
+
+/** True once something of an ad can be seen. Networks draw it in frames, which can hold more frames. */
+function hasContent(root: ParentNode): boolean {
+  return [...root.querySelectorAll<HTMLElement>(AD_CONTENT)].some((item) => {
+    const { width, height } = item.getBoundingClientRect();
+    if (width < 20 || height < 20) return false;
+    if (item.tagName === 'IMG') return (item as HTMLImageElement).complete;
+    if (item.tagName === 'VIDEO') return (item as HTMLVideoElement).readyState >= 2;
+    if (item.tagName !== 'IFRAME') return true;
+    // A frame of another website cannot be read, which also means that it has answered.
+    const inside = (item as HTMLIFrameElement).contentDocument;
+    return !inside || hasContent(inside);
+  });
+}
+
+/** An ad network can have no ad to show, or be blocked. The page does not wait for it longer than this. */
+const LONGEST_WAIT = 8000;
+
+/** Resolves when every ad on the screen has loaded, at once if they are already there or there are none. */
+export function adsOnScreen(): Promise<void> {
+  if (!adsEnabled() || adsPreview() || isFinding()) return Promise.resolve();
+  const start = performance.now();
+  return new Promise((resolve) => {
+    const check = () => {
+      const waiting = [...document.querySelectorAll('[role=group][aria-label=Advertisement]')].some((group) => {
+        const { top, bottom, width } = group.getBoundingClientRect();
+        return width > 0 && bottom > 0 && top < window.innerHeight && !hasContent(group);
+      });
+      if (!waiting || performance.now() - start > LONGEST_WAIT) resolve();
+      else setTimeout(check, 100);
+    };
+    // The page may still have to show the places of a page that was just opened.
+    void askForSlots().then(() => setTimeout(check, 50));
+  });
+}
+
+/**
+ * Runs in the page head, so the ad list is asked for before anything else has loaded. Setting up the connection to an ad
+ * network takes the longest, so that starts as soon as the list names it.
+ */
+const EARLY_ADS = `window.__ADS__=fetch(URL_,{priority:"high"}).then(function(r){return r.json()});
+__ADS__.then(function(d){var seen={};d.slots.forEach(function(s){s.ads.forEach(function(a){(a.code||"").replace(/src=["']((?:https?:)?[/][/][^/"']+)/g,function(_,o){if(seen[o])return;seen[o]=1;var l=document.createElement("link");l.rel="preconnect";l.href=o;document.head.append(l)})})})}).catch(function(){})`;
+
 /** Opens the connection to ViteNest and fetches the ad list and script while the page itself still loads. */
 export function adHints(origin: string, key: string): string {
   if (!key) return '';
@@ -88,7 +141,7 @@ export function adHints(origin: string, key: string): string {
   return [
     `<link rel="preconnect" href="${attr(origin)}">`,
     `<link rel="preconnect" href="${attr(origin)}" crossorigin>`,
-    `<link rel="preload" href="${attr(embedListUrl(origin, key))}" as="fetch" crossorigin>`,
-    `<link rel="preload" href="${attr(origin)}/embed.js" as="script">`,
+    `<script>${EARLY_ADS.replace('URL_', () => JSON.stringify(embedListUrl(origin, key)).replace(/</g, '\\u003c'))}</script>`,
+    `<link rel="preload" href="${attr(origin)}/embed.js" as="script" fetchpriority="high">`,
   ].join('\n    ');
 }

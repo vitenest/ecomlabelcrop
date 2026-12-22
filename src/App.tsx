@@ -7,18 +7,18 @@ import { Logo } from './components/Logo';
 import { MarketIcon } from './components/MarketIcon';
 import { Merger } from './components/Merger';
 import { PaperIcon } from './components/PaperIcon';
-import { adsEnabled, loadAds } from './lib/ads';
+import { adsEnabled, adsOnScreen, loadAds } from './lib/ads';
 import { loadGtm } from './lib/gtm';
 import { PAGES, cropPages, pageAt, type Page } from './lib/pages';
 import { PRESETS } from './lib/platforms';
-import { scrollToElement } from './lib/scroll';
+import { glideTo, scrollToElement } from './lib/scroll';
 import { updateHead } from './lib/seo';
 import { registerTools, type CropControls } from './lib/webmcp';
 
 /** All the free tools of ViteNest, the parent company. Opens in a new tab. */
 const MORE_TOOLS = 'https://vitenest.com/tools';
 
-/** toTool: scroll to the tool once the page shows, instead of to the top. */
+/** toTool: scroll on to the tool once the ads at the top have loaded. */
 type Navigate = (slug: string, toTool?: boolean) => void;
 
 function toggleTheme() {
@@ -328,22 +328,10 @@ export function App({ path: firstPath }: { path: string }) {
     if (toTool) setToolRequests((n) => n + 1);
   }
 
-  // The page opens at the top, so the heading and the ad there are seen, then glides down to the tool.
-  // Stops if the visitor scrolls on their own in the meantime.
+  // The page opens at the top, so the heading and the ads there are seen. Once those have loaded, it glides to the tool.
   useEffect(() => {
-    if (!toolRequests) return;
-    const timer = window.setTimeout(() => scrollToElement(document.getElementById('upload')), 900);
-    const stop = () => window.clearTimeout(timer);
-    const options = { once: true, passive: true } as const;
-    window.addEventListener('wheel', stop, options);
-    window.addEventListener('touchstart', stop, options);
-    window.addEventListener('keydown', stop, options);
-    return () => {
-      stop();
-      window.removeEventListener('wheel', stop);
-      window.removeEventListener('touchstart', stop);
-      window.removeEventListener('keydown', stop);
-    };
+    const tool = document.getElementById('upload');
+    if (toolRequests && tool) return glideTo(tool, adsOnScreen());
   }, [toolRequests]);
 
   useEffect(() => {
